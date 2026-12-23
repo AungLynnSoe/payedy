@@ -112,3 +112,26 @@ model AuditLog {
   @@index([action])
   @@index([createdAt])
 }
+
+model Role {
+  key         String      @id
+  name        String
+  description String      @default("")
+  permissions Json        @default("[]")
+  isSystem    Boolean     @default(false)
+  sortOrder   Int         @default(100)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  staff       StaffRole[]
+}
+
+model StaffRole {
+  email     String   @id // 小文字で保存
+  roleKey   String
+  role      Role     @relation(fields: [roleKey], references: [key], onUpdate: Cascade, onDelete: Restrict)
+  updatedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([roleKey])
+}

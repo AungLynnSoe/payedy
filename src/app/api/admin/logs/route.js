@@ -1,3 +1,5 @@
+import { requirePermission, requireUser, requireStudentAccess, getAuthUser, canAccessStudent, unauthorized, forbidden } from "@/lib/apiAuth";
+import { hasPermission } from "@/lib/permissions";
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
@@ -6,12 +8,8 @@ import { prisma } from "@/lib/prisma";
 // GET /api/admin/logs?actor=...&action=...&from=...&to=...
 // Returns audit log entries (admin logins + changes), newest first.
 export async function GET(req) {
-  const session = await getServerSession(authOptions);
-  const role = session?.user?.role;
-  const isAdmin = session?.user?.isAdmin;
-  if (!session || (!isAdmin && role !== "teacher")) {
-    return NextResponse.json({ error: "forbidden" }, { status: 403 });
-  }
+  const auth = await requirePermission("logs.view");
+  if (auth.error) return auth.error;
 
   const { searchParams } = new URL(req.url);
   const actor = searchParams.get("actor");

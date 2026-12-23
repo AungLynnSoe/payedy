@@ -34,29 +34,33 @@ export default function AuthErrorPage({ searchParams }) {
   }
 
   return (
-    <div
-      style={{
-        maxWidth: 720,
-        margin: "6rem auto",
-        padding: 24,
-        textAlign: "center",
-      }}
-    >
-      <h1 style={{ fontSize: "1.8rem", marginBottom: 8 }}>{title}</h1>
-      <p style={{ marginBottom: 20 }}>{message}</p>
+    <div style={{ maxWidth: 560, margin: "64px auto", padding: "0 16px" }}>
+      <section className="ui-card" role="alert" style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+        <span
+          aria-hidden="true"
+          style={{ width: 52, height: 52, borderRadius: "50%", background: "var(--error-light)", color: "var(--error)", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+        >
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" focusable="false">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 8v5M12 16h.01" />
+          </svg>
+        </span>
+        <h1 style={{ fontSize: 24, margin: 0 }}>{title}</h1>
+        <p className="ui-sub" style={{ margin: 0 }}>{message}</p>
 
-      <div style={{ display: "flex", gap: 12, justifyContent: "center" }}>
-        <Link href="/" style={{ padding: "8px 16px", background: "#0ea5a4", color: "white", borderRadius: 6, textDecoration: "none" }}>
-          ログインに戻る
-        </Link>
-        <Link href="/" style={{ padding: "8px 16px", border: "1px solid #ddd", borderRadius: 6, textDecoration: "none" }}>
-          ホームへ
-        </Link>
-      </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, justifyContent: "center", marginTop: 8 }}>
+          <Link href="/" className="ui-btn">
+            ログインに戻る
+          </Link>
+          <Link href="/" className="ui-btn ui-btn-secondary">
+            ホームへ
+          </Link>
+        </div>
 
-      <p style={{ marginTop: 28, color: "#666" }}>
-        ご不明な点があれば管理者にお問い合わせください。
-      </p>
+        <p className="ui-muted" style={{ marginTop: 12, marginBottom: 0, fontSize: 13 }}>
+          ご不明な点があれば管理者にお問い合わせください。
+        </p>
+      </section>
     </div>
   );
 }

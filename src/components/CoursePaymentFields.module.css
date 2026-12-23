@@ -1,0 +1,181 @@
+/* 学費・月額・支払いのある月（CourseAdd.dc.html） */
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.auto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: -8px;
+}
+.auto p { margin: 0; font-size: 12px; color: var(--text-muted); }
+
+/* 小さい文字のボタン（全部選ぶ・月額を自動で入れる など） */
+.linkBtn {
+  min-height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--primary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.linkBtn:hover { background: var(--primary-light); }
+.linkBtn:disabled { color: var(--text-muted); background: transparent; cursor: not-allowed; }
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.fieldset legend { padding: 0; margin-bottom: 6px; }
+
+.monthsHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: -4px;
+}
+.monthsHead :global(.ui-hint) { margin: 0; color: var(--text-sub); }
+
+/* 1月〜12月の12個、6列×2行 */
+.monthsGrid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+.monthBtn {
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.monthBtn[aria-pressed="true"] {
+  background: var(--primary-light);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* 合計と、学費と合わないときの注意 */
+.total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+.total strong { color: var(--text); font-size: 14px; }
+.mismatch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--warning);
+  background: var(--warning-light);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* 月ごとに金額を変える */
+.details {
+  margin-top: 4px;
+  border-radius: var(--radius);
+  background: var(--bg-page);
+  padding: 4px 14px;
+}
+.details[open] { padding-bottom: 14px; }
+.details summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
+}
+.details :global(.ui-hint) { margin: 0 0 10px; }
+.overrideGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.overrideCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.overrideCell > span { font-size: 12px; font-weight: 600; color: var(--text-sub); }
+.overrideCell :global(.ui-input) {
+  min-height: 40px;
+  padding: 0 10px;
+  border-radius: 10px;
+  text-align: right;
+}
+
+/* まとめの文 */
+.note {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--primary-light);
+  color: var(--text);
+  font-size: 14px;
+}
+.note svg { color: var(--primary); flex: none; margin-top: 2px; }
+.note p { margin: 0; }
+
+@media (max-width: 640px) {
+  .twoCol { grid-template-columns: 1fr; }
+  .monthsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .overrideGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* 学年の切り替え（デザインの「年制」と同じ形の3つのボタン） */
+.toggleGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.toggle {
+  height: 44px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.toggle[aria-pressed="true"] {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}

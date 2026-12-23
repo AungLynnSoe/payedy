@@ -1,0 +1,44 @@
+/* 操作ログ（Logs.dc.html） */
+
+.lead { margin: 8px 0 0; font-size: 13px; color: var(--text-muted); }
+
+/* ─── 絞り込み ─── */
+.filters {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px;
+  padding: 20px 24px;
+}
+.filters > :global(.ui-field) { flex: 1 1 160px; }
+.fieldWide { flex: 2 1 220px !important; }
+.submit { flex: none; }
+
+/* ─── 一覧 ─── */
+.list { padding: 8px 24px 12px; }
+.day {
+  margin: 0; padding: 18px 0 8px;
+  font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--text-sub);
+}
+.row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
+  padding: 12px 0; border-top: 1px solid var(--divider);
+}
+.time {
+  width: 48px; flex: none;
+  font-size: 13px; color: var(--text-sub); font-variant-numeric: tabular-nums;
+}
+.kind { min-width: 96px; justify-content: center; }
+.kind[data-action="USER_UPDATE"] { background: var(--primary-light); color: var(--primary); }
+.kind[data-action="LOGIN"]       { background: var(--bg-subtle); color: var(--text-sub); }
+.text { flex: 1 1 280px; margin: 0; font-size: 14px; line-height: 1.5; min-width: 0; overflow-wrap: anywhere; }
+.text strong { font-weight: 600; }
+.actor { color: var(--text-muted); font-size: 13px; }
+.target {
+  font-size: 12px; color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .filters { padding: 20px; }
+  .submit { width: 100%; }
+  .list { padding: 4px 20px 8px; }
+}

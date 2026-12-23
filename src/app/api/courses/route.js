@@ -1,8 +1,12 @@
+import { requirePermission, requireUser, requireStudentAccess, getAuthUser, canAccessStudent, unauthorized, forbidden } from "@/lib/apiAuth";
+import { hasPermission } from "@/lib/permissions";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 // GET /api/courses?courseKey=xxx&year=xxx
 export async function GET(req) {
+  const user = await requireUser();
+  if (user.error) return user.error;
   const url = new URL(req.url);
   const courseKey = url.searchParams.get("courseKey");
   const year = url.searchParams.get("year");

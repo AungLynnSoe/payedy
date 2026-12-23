@@ -1,9 +1,18 @@
+import { requirePermission, requireUser, requireStudentAccess, getAuthUser, canAccessStudent, unauthorized, forbidden } from "@/lib/apiAuth";
+import { hasPermission } from "@/lib/permissions";
 import nodemailer from "nodemailer";
 
 export async function POST(req) {
   try {
     const body = await req.json();
-    const { studentId, email, name, reminders } = body || {};
+    const { studentId, name, reminders } = body || {};
+    let { email } = body || {};
+
+    // 本人か学生管理の権限を持つ人だけ。本人が送るときは、送り先を自分のメールに固定する
+    const authUser = await getAuthUser();
+    if (!authUser) return unauthorized();
+    if (!canAccessStudent(authUser, studentId, "students.manage")) return forbidden();
+    if (!hasPermission(authUser, "students.manage")) email = authUser.email;
     if (!studentId || !email || !Array.isArray(reminders)) {
       return new Response(JSON.stringify({ error: "missing parameters" }), {
         status: 400,

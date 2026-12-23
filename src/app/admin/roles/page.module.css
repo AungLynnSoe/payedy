@@ -1,0 +1,51 @@
+/* 権限マスタ */
+
+.lead { margin: 6px 0 0; font-size: 14px; }
+.note { font-size: 13px; line-height: 1.8; margin: 0; }
+
+.matrix { min-width: 640px; }
+.matrix th, .matrix td { vertical-align: middle; }
+
+.roleHead { text-align: center; position: relative; min-width: 120px; }
+.roleName { display: block; font-weight: 700; color: var(--text); }
+.roleMeta { display: block; font-size: 11px; font-weight: 500; color: var(--text-muted); margin-top: 2px; }
+
+.deleteBtn {
+  position: absolute; top: 6px; right: 6px;
+  display: inline-grid; place-items: center; width: 26px; height: 26px;
+  border: none; border-radius: 8px; background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.deleteBtn:hover { background: var(--error-light); color: var(--error); }
+.deleteBtn:focus-visible { outline: 2px solid var(--error); outline-offset: 1px; }
+
+.permHead { text-align: left; font-weight: 400; }
+.permName { display: block; font-weight: 600; color: var(--text); }
+.permDesc { display: block; font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+.cell { text-align: center; }
+.cell[data-dirty="true"] { background: var(--warning-light); }
+.check { width: 20px; height: 20px; accent-color: var(--primary); cursor: pointer; }
+.check:disabled { cursor: not-allowed; opacity: .7; }
+
+.addForm {
+  display: grid; grid-template-columns: repeat(3, minmax(160px, 1fr)) auto;
+  gap: 12px; align-items: end;
+}
+.addActions { display: flex; gap: 8px; }
+
+@media (max-width: 900px) {
+  .addForm { grid-template-columns: 1fr 1fr; }
+  .addActions { grid-column: 1 / -1; justify-content: flex-end; }
+}
+@media (max-width: 640px) {
+  .addForm { grid-template-columns: 1fr; }
+}
+
+/* ロール名の横の鉛筆（名前を変える） */
+.iconBtn {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; margin-left: 4px;
+  vertical-align: middle; border: none; border-radius: 6px;
+  background: transparent; color: var(--text-muted); cursor: pointer;
+}
+.iconBtn:hover { background: var(--bg-subtle); color: var(--primary); }
+.iconBtn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }

@@ -13,8 +13,8 @@ export default function Home() {
 
       <main className={styles.stage}>
         <div className={styles.figures} aria-hidden="true">
-          <FigureA className={styles.figure} />
-          <FigureB className={styles.figure} />
+          <FigureA className={`${styles.figure} ${styles.figurePrimary}`} />
+          <FigureB className={`${styles.figure} ${styles.figureAccent}`} />
         </div>
 
         <div className={styles.cardArea}>
@@ -22,8 +22,8 @@ export default function Home() {
         </div>
 
         <div className={styles.figures} aria-hidden="true">
-          <FigureC className={styles.figure} />
-          <FigureD className={styles.figure} />
+          <FigureC className={`${styles.figure} ${styles.figureGreen}`} />
+          <FigureD className={`${styles.figure} ${styles.figureDark}`} />
         </div>
       </main>
     </div>

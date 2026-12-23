@@ -1,3 +1,5 @@
+import { requirePermission, requireUser, requireStudentAccess, getAuthUser, canAccessStudent, unauthorized, forbidden } from "@/lib/apiAuth";
+import { hasPermission } from "@/lib/permissions";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAcademicYear, getGradeInfo } from "@/lib/academicYear";
@@ -8,6 +10,11 @@ export async function POST(req) {
     const body = await req.json();
     const { studentId, email, name, nameKana, courseId, courseKey, startMonth, entranceYear, grade, gradeJP } = body;
     if (!studentId) return NextResponse.json({ error: "studentId required" }, { status: 400 });
+
+    // 本人の分だけ登録できる（先生は誰の分でも）
+    const user = await getAuthUser();
+    if (!user) return unauthorized();
+    if (!canAccessStudent(user, studentId, "students.manage")) return forbidden();
 
     const existing = await prisma.student.findUnique({ where: { studentId } });
     if (existing) return NextResponse.json(existing, { status: 200 });

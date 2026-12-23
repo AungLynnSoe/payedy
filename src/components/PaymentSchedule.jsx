@@ -38,64 +38,82 @@ export default function PaymentSchedule({ student, courseInfo, payments = [] }) 
 
   const paidCount = monthData.filter((m) => m.status === "支払い済み").length;
 
+  // 表示用: 先生の確認待ち（未承認・未却下）の領収書がある月の数
+  const pendingMonthCount = new Set(
+    (payments || [])
+      .filter((p) => !p.verified && p.status !== "却下" && scheduleMonths.includes(p.month))
+      .map((p) => p.month)
+  ).size;
+
   const toJaMonth = (monthStr) => {
     const [y, m] = monthStr.split("-");
     return `${y}年 ${Number(m)}月`;
   };
 
   return (
-    <section>
+    <section className={styles.schedule}>
       <div className={styles.scheduleHeader}>
-        <div className={styles.yearLabel}>{year ?? "-"}年度 支払いスケジュール</div>
-        <div className={styles.scheduleProgress}>
+        <p className={styles.yearLabel}>{year ?? "-"}年度 支払いスケジュール</p>
+        <p className={styles.scheduleProgress}>
           {paidCount} / {monthData.length} ヶ月完了
+        </p>
+      </div>
+
+      <div className={styles.summary}>
+        <div className={styles.summaryCard}>
+          <p className={styles.summaryLabel}>支払い済み</p>
+          <p className={`${styles.summaryValue} ${styles.summaryPaid}`}>{paidCount}か月</p>
+        </div>
+        <div className={styles.summaryCard}>
+          <p className={styles.summaryLabel}>確認中</p>
+          <p className={`${styles.summaryValue} ${styles.summaryPending}`}>{pendingMonthCount}か月</p>
+        </div>
+        <div className={styles.summaryCard}>
+          <p className={styles.summaryLabel}>残り</p>
+          <p className={styles.summaryValue}>{monthData.length - paidCount}か月</p>
         </div>
       </div>
 
-      <div className={styles.tableWrap}>
-        <table className={styles.table}>
-          <thead>
-            <tr>
-              <th>支払い月</th>
-              <th>期限</th>
-              <th className={styles.thRight}>月額</th>
-              <th className={styles.thCenter}>状態</th>
-              <th>領収書</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className={styles.listCard}>
+        {monthData.length === 0 ? (
+          <p className={styles.empty}>支払いの予定がありません</p>
+        ) : (
+          <ul className={styles.list}>
             {monthData.map((s) => (
-              <tr key={s.month} className={styles.rowBorder}>
-                <td className={styles.td}>{toJaMonth(s.month)}</td>
-                <td className={styles.td}>{s.dueDate}</td>
-                <td className={styles.tdRight}>
-                  <span className={styles.amountText}>¥{s.due.toLocaleString()}</span>
-                </td>
-                <td className={styles.tdCenter}>
-                  <span
-                    className={`${styles.statusText} ${
-                      s.status === "支払い済み"
-                        ? styles.paid
-                        : s.status === "一部支払い"
-                        ? styles.partial
-                        : styles.unpaid
-                    }`}
-                  >
-                    {s.status}
-                  </span>
+              <li key={s.month} className={styles.row}>
+                <span className={styles.monthTile} aria-hidden="true">
+                  {Number(s.month.split("-")[1])}
+                </span>
+                <div className={styles.rowBody}>
+                  <p className={styles.amountText}>¥{s.due.toLocaleString()}</p>
+                  <p className={styles.rowNote}>
+                    {toJaMonth(s.month)} · 期限 {s.dueDate}
+                  </p>
                   {s.status === "一部支払い" && s.paid > 0 && (
-                    <div style={{ fontSize: 11, color: "#92400e", marginTop: 2 }}>
-                      ¥{s.paid.toLocaleString()} 済み
+                    <p className={styles.partialNote}>¥{s.paid.toLocaleString()} 済み</p>
+                  )}
+                  {s.payments.length > 0 && (
+                    <div className={styles.receipts}>
+                      <ReceiptList payments={s.payments} />
                     </div>
                   )}
-                </td>
-                <td>
-                  <ReceiptList payments={s.payments} />
-                </td>
-              </tr>
+                </div>
+                <span
+                  className={`ui-chip ${styles.statusText} ${
+                    s.status === "支払い済み"
+                      ? styles.paid
+                      : s.status === "一部支払い"
+                      ? styles.partial
+                      : styles.unpaid
+                  }`}
+                  data-status={s.status}
+                >
+                  {s.status}
+                </span>
+              </li>
             ))}
-          </tbody>
-        </table>
+          </ul>
+        )}
       </div>
     </section>
   );

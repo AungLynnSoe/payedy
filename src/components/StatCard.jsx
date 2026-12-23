@@ -1,38 +1,33 @@
 "use client";
 import React from "react";
+import Icon from "@/components/Icon";
 
-export default function StatCard({ title, value, color = "#2563eb", icon }) {
+// 先生ダッシュボードの統計カード。見た目は globals.css の ui-* と
+// teacher/dashboard/page.css（.td-stat*）で決める。
+// strong: 強調カード（背景 --primary）
+export default function StatCard({ title, value, unit, note, strong = false }) {
   return (
-    <div
-      className="stat-card"
-      style={{
-        borderTop: `4px solid ${color}`,
-        display: "flex",
-        gap: 12,
-        alignItems: "center",
-        padding: 16,
-      }}
-    >
-      {icon ? (
-        <div
-          style={{
-            width: 44,
-            height: 44,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          {icon}
-        </div>
+    <div className={`ui-card td-stat${strong ? " ui-card-strong" : ""}`}>
+      <p className="ui-stat-label">{title}</p>
+      <p className="ui-stat-value">
+        {value}
+        {unit ? <span className="td-stat-unit">{unit}</span> : null}
+      </p>
+      {note ? (
+        strong ? (
+          <p className="ui-stat-note">
+            <span className="ui-dot" aria-hidden="true" />
+            {note}
+          </p>
+        ) : (
+          <p className="ui-stat-note">
+            <span className="td-stat-note-link">
+              {note}
+              <Icon name="chevronRight" size={14} />
+            </span>
+          </p>
+        )
       ) : null}
-
-      <div style={{ textAlign: "left", flex: 1 }}>
-        <div style={{ fontSize: 12, color: "#6b7280" }}>{title}</div>
-        <div style={{ fontSize: 20, fontWeight: 700, marginTop: 6 }}>
-          {value}
-        </div>
-      </div>
     </div>
   );
 }

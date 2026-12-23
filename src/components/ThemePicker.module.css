@@ -1,0 +1,96 @@
+/* テーマカラーの選択（Teacher.dc.html のポップアップ / StudentProfile.dc.html の欄） */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: #1B2421; /* ポップアップは常に白地なので、テーマに関係なく濃い文字 */
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.reset {
+  min-height: 36px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #4E5A55;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.reset:hover { background: #ECEDE8; }
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  margin: 0;
+  font-size: 12px;
+  color: #4E5A55;
+}
+
+.swatches {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.swatch {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid #C9CDC2;
+  padding: 0;
+  flex: none;
+  cursor: pointer;
+}
+.swatch:hover { transform: scale(1.06); }
+.selected {
+  border: 2px solid #1B2421;
+  box-shadow: inset 0 0 0 2px #FFFFFF;
+}
+
+.custom {
+  width: 36px;
+  height: 36px;
+  border: 1px solid #C9CDC2;
+  border-radius: 10px;
+  padding: 2px;
+  background: #FFFFFF;
+  flex: none;
+  cursor: pointer;
+}
+
+/* 学生のプロフィール: ラベルが左、色が右 */
+.inline .row {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.inline .label {
+  font-size: 14px;
+  color: #1B2421;
+}
+.inline .swatches { gap: 6px; }
+
+@media (max-width: 640px) {
+  .inline .row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

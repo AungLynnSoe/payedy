@@ -3,6 +3,7 @@
 import { useEffect, useState, useMemo } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import Icon from "@/components/Icon";
 import "./detail.css";
 
 function toSafeNumber(v) {
@@ -129,73 +130,130 @@ export default function CourseDetailPage() {
   const paidCount = rowsWithRates.filter((r) => r.paymentRate >= 100).length;
   const unpaidCount = rowsWithRates.filter((r) => r.paymentRate < 100).length;
 
-  const btnStyle = (active, color) => ({
-    padding: "6px 10px", borderRadius: 6,
-    background: active ? color : "#f3f4f6",
-    color: active ? "#fff" : "#111",
-    border: "none", display: "flex", gap: 8, alignItems: "center", cursor: "pointer",
-  });
-  const badge = { background: "rgba(0,0,0,0.08)", padding: "2px 6px", borderRadius: 999 };
+  const yearLabels = { "1st Year": "1年生", "2nd Year": "2年生", "3rd Year": "3年生" };
+  const courseTitle = courseDocInfo
+    ? (courseDocInfo.nameJa && courseDocInfo.nameEn
+        ? `${courseDocInfo.nameJa} / ${courseDocInfo.nameEn}`
+        : courseDocInfo.name || courseDocInfo.nameJa || courseDocInfo.nameEn || courseDocInfo.courseKey || id)
+    : id;
+  const courseFeeLabel = courseDocInfo?.tuition || courseDocInfo?.fee;
+  const filters = [
+    { key: "all", label: "すべて", count: totalCount },
+    { key: "paid", label: "完納", count: paidCount },
+    { key: "unpaid", label: "未完納", count: unpaidCount },
+  ];
 
   return (
-    <div className="course-detail-page">
-      <header className="course-header">
-        <h2>コース詳細 - {id}</h2>
-        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
-          <input type="text" className="search-input" placeholder="メールまたは学生番号で検索" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
-          <button onClick={() => setStatusFilter("all")} style={btnStyle(statusFilter === "all", "#3b82f6")}>
-            <span>All</span><span style={badge}>{totalCount}</span>
-          </button>
-          <button onClick={() => setStatusFilter("paid")} style={btnStyle(statusFilter === "paid", "#10b981")}>
-            <span>Paid</span><span style={badge}>{paidCount}</span>
-          </button>
-          <button onClick={() => setStatusFilter("unpaid")} style={btnStyle(statusFilter === "unpaid", "#ef4444")}>
-            <span>Unpaid</span><span style={badge}>{unpaidCount}</span>
-          </button>
+    <div className="ui-page course-detail-page">
+      <div>
+        <nav aria-label="パンくずリスト" className="ui-breadcrumb course-detail-crumb">
+          <Link href="/teacher/dashboard/course">コース</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{courseTitle}</span>
+        </nav>
+        <div className="ui-page-head">
+          <div className="course-detail-title">
+            <h1>{courseTitle}</h1>
+            <p className="course-detail-meta">
+              {courseDocInfo?.year ? `${yearLabels[courseDocInfo.year] || courseDocInfo.year} · ` : ""}
+              {totalCount}人
+              {courseFeeLabel ? ` · 学費 ¥${Number(courseFeeLabel).toLocaleString()}` : ""}
+              {courseDocInfo?.pricePerMonth ? ` · 月額 ¥${Number(courseDocInfo.pricePerMonth).toLocaleString()}` : ""}
+            </p>
+          </div>
+          <div className="ui-page-actions">
+            <Link href={`/teacher/dashboard/course/${id}/edit`} className="ui-btn">
+              <Icon name="edit" size={18} />
+              コースを編集
+            </Link>
+          </div>
         </div>
-      </header>
+      </div>
 
-      {loading && <div>読み込み中…</div>}
+      <section className="ui-card ui-card-flush">
+        <div className="course-detail-toolbar">
+          <div className="ui-seg" role="tablist" aria-label="支払いの状態">
+            {filters.map((f) => (
+              <button
+                key={f.key}
+                type="button"
+                role="tab"
+                aria-selected={statusFilter === f.key}
+                className="ui-seg-btn"
+                onClick={() => setStatusFilter(f.key)}
+              >
+                {f.label}
+                <span className="course-detail-count">{f.count}</span>
+              </button>
+            ))}
+          </div>
+          <label className="course-detail-search">
+            <Icon name="search" size={16} />
+            <span className="course-detail-sr">学生を検索</span>
+            <input
+              type="search"
+              placeholder="メールまたは学生番号で検索"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+          </label>
+        </div>
 
-      <table className="students-table">
-        <thead>
-          <tr>
-            <th>学生番号</th><th>名前</th><th>メール</th><th>開始月</th><th>状態</th><th>操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          {displayedRows.length === 0 ? (
-            <tr><td colSpan="6" style={{ textAlign: "center" }}>学生データがありません。</td></tr>
-          ) : (
-            displayedRows.map((r) => {
-              const s = r.s;
-              const sid = s.studentId || s.id;
-              const label = `${r.paymentRate.toFixed(1)}% 支払い済み`;
-              const barColor = r.paymentRate >= 100 ? "#10b981" : r.paymentRate > 0 ? "#f59e0b" : "#ef4444";
-              return (
-                <tr key={sid}>
-                  <td data-label="学生番号">
-                    <Link href={`/student/dashboard/${sid}`} style={{ color: "#3b82f6" }}>{s.studentId || sid}</Link>
-                  </td>
-                  <td data-label="名前">{s.name || "-"}</td>
-                  <td data-label="メール">{s.email || "-"}</td>
-                  <td data-label="開始月">{s.startMonth || "-"}</td>
-                  <td data-label="状態">
-                    <div>{label}</div>
-                    <div style={{ background: "#e5e7eb", borderRadius: 4, height: 6, marginTop: 4, width: 100 }}>
-                      <div style={{ background: barColor, width: `${r.paymentRate}%`, height: "100%", borderRadius: 4 }} />
-                    </div>
-                  </td>
-                  <td data-label="操作">
-                    <Link href={`/student/dashboard/${sid}`} style={{ marginRight: 8, color: "#3b82f6" }}>詳細</Link>
-                    <button onClick={() => handleDeleteStudent(sid)} style={{ color: "#ef4444", background: "none", border: "none", cursor: "pointer" }}>削除</button>
-                  </td>
-                </tr>
-              );
-            })
-          )}
-        </tbody>
-      </table>
+        {loading && <p className="ui-empty">読み込み中…</p>}
+
+        <div className="ui-table-wrap">
+          <table className="ui-table course-detail-table">
+            <thead>
+              <tr>
+                <th>学生</th>
+                <th>学生番号</th>
+                <th>開始月</th>
+                <th className="course-detail-progress-col">支払いの進み具合</th>
+                <th><span className="course-detail-sr">操作</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {displayedRows.length === 0 ? (
+                <tr><td colSpan="5" className="ui-empty">学生データがありません。</td></tr>
+              ) : (
+                displayedRows.map((r) => {
+                  const s = r.s;
+                  const sid = s.studentId || s.id;
+                  return (
+                    <tr key={sid}>
+                      <td>
+                        <Link href={`/student/dashboard/${sid}`} className="course-detail-name">{s.name || "-"}</Link>
+                        <p className="course-detail-email">{s.email || "-"}</p>
+                      </td>
+                      <td className="ui-num">{s.studentId || sid}</td>
+                      <td>{s.startMonth || "-"}</td>
+                      <td>
+                        <div className="course-detail-progress" aria-label={`${r.paymentRate.toFixed(1)}% 支払い済み`}>
+                          <div className="ui-progress"><span style={{ width: `${r.paymentRate}%` }} /></div>
+                          <span className="course-detail-pct">{r.paymentRate.toFixed(1)}%</span>
+                        </div>
+                      </td>
+                      <td>
+                        <div className="ui-table-actions">
+                          <Link href={`/student/dashboard/${sid}`} className="ui-btn ui-btn-text ui-btn-sm">詳細</Link>
+                          <button
+                            type="button"
+                            className="ui-icon-btn ui-danger course-detail-del"
+                            aria-label={`${s.name || s.studentId || sid}を削除`}
+                            onClick={() => handleDeleteStudent(sid)}
+                          >
+                            <Icon name="trash" size={18} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

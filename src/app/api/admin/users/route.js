@@ -4,19 +4,15 @@ import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { prisma } from "@/lib/prisma";
 import { listUsers, updateUserRole, updateUser } from "@/data/users";
 import { logAudit } from "@/lib/audit";
+import { getAuthUser, requirePermission, unauthorized, forbidden } from "@/lib/apiAuth";
+import { hasPermission } from "@/lib/permissions";
 
-// Only admins/teachers may view or change user records.
-async function requireAdminSession() {
-  const session = await getServerSession(authOptions);
-  const role = session?.user?.role;
-  const isAdmin = session?.user?.isAdmin;
-  if (!session || (!isAdmin && role !== "teacher")) return null;
-  return session;
-}
-
+// 一覧を見る: 学生管理（コースの学生一覧・支払い集計で使う）かユーザー管理の権限
+// 変える（ロール・コース）: ユーザー管理の権限
 export async function GET() {
-  const session = await requireAdminSession();
-  if (!session) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const user = await getAuthUser();
+  if (!user) return unauthorized();
+  if (!hasPermission(user, "students.manage") && !hasPermission(user, "users.manage")) return forbidden();
 
   // Merge in-memory seed users with DB students
   const dbStudents = await prisma.student.findMany({
@@ -43,8 +39,9 @@ export async function GET() {
 }
 
 export async function POST(req) {
-  const session = await requireAdminSession();
-  if (!session) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const auth = await requirePermission("users.manage");
+  if (auth.error) return auth.error;
+  const session = { user: auth.user };
 
   const body = await req.json();
   const { studentId, role, courseId, course, name, email } = body;

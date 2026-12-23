@@ -1,6 +1,7 @@
 "use client";
 import React, { useState } from "react";
 import Image from "next/image";
+import Icon from "./Icon";
 
 export default function ImageUpload({ studentId, month, onUploaded }) {
   const [file, setFile] = useState(null);
@@ -45,17 +46,35 @@ export default function ImageUpload({ studentId, month, onUploaded }) {
   }
 
   return (
-    <div style={{ maxWidth: 600 }}>
-      <label style={{ display: "block", marginBottom: 8 }}>画像を選択してアップロード</label>
-      <input type="number" placeholder="金額" value={amount} onChange={(e) => setAmount(e.target.value)} style={{ marginBottom: 8 }} />
-      <input type="file" accept="image/*" onChange={handleFileChange} />
-      <div style={{ marginTop: 12 }}><button onClick={upload} disabled={!file || !amount}>Upload</button></div>
-      {progress > 0 && progress < 100 && <div style={{ marginTop: 8 }}>Progress: {progress}%</div>}
-      {error && <div style={{ color: "red", marginTop: 8 }}>Error: {error}</div>}
-      {url === "saved" && <div style={{ color: "green", marginTop: 8 }}>保存しました！</div>}
+    <div className="ui-card" style={{ maxWidth: 600, display: "flex", flexDirection: "column", gap: 14 }}>
+      <label className="ui-field">
+        <span className="ui-label">金額</span>
+        <span className="ui-input-affix">
+          <span aria-hidden="true">¥</span>
+          <input className="ui-input" type="number" inputMode="numeric" placeholder="金額" value={amount} onChange={(e) => setAmount(e.target.value)} />
+        </span>
+      </label>
+      <label className="ui-field">
+        <span className="ui-label">画像を選択してアップロード</span>
+        <input className="ui-input" type="file" accept="image/*" onChange={handleFileChange} style={{ paddingTop: 10, paddingBottom: 10 }} />
+      </label>
+      <div>
+        <button type="button" className="ui-btn" onClick={upload} disabled={!file || !amount}>
+          <Icon name="upload" size={18} />
+          アップロード
+        </button>
+      </div>
+      {progress > 0 && progress < 100 && (
+        <div className="ui-field">
+          <span className="ui-hint">アップロード中… {progress}%</span>
+          <div className="ui-progress"><span style={{ width: `${progress}%` }} /></div>
+        </div>
+      )}
+      {error && <div className="ui-banner ui-banner-error" role="alert"><Icon name="alert" size={18} />{error}</div>}
+      {url === "saved" && <div className="ui-banner" role="status" style={{ background: "var(--success-light)", color: "var(--success)" }}><Icon name="check" size={18} />保存しました</div>}
       {preview && (
-        <div style={{ marginTop: 12 }}>
-          <Image src={preview} alt="preview" width={600} height={400} style={{ maxWidth: "100%", height: "auto" }} sizes="(max-width: 640px) 100vw, 600px" unoptimized />
+        <div>
+          <Image src={preview} alt="preview" width={600} height={400} style={{ maxWidth: "100%", height: "auto", borderRadius: "var(--radius)" }} sizes="(max-width: 640px) 100vw, 600px" unoptimized />
         </div>
       )}
     </div>

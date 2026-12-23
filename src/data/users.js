@@ -54,6 +54,17 @@ export function createOrGetUserByEmail(email, name, nameKana = "") {
   return newUser;
 }
 
+// 管理者のメールアドレス。環境変数 ADMIN_EMAILS にカンマ区切りで書く
+// 例: ADMIN_EMAILS=alynnsoe@gmail.com,someone@osfl.ac.jp
+export function isAdminEmail(email) {
+  if (!email) return false;
+  const admins = String(process.env.ADMIN_EMAILS || "")
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  return admins.includes(String(email).trim().toLowerCase());
+}
+
 // Emails allowed regardless of domain (special exceptions)
 const ALLOWED_EMAILS = ["alynnsoe@gmail.com"];
 

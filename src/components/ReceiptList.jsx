@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import styles from "./ReceiptList.module.css";
+import Icon from "./Icon";
 
 // payments: array of { id, amount, receiptUrl, receiptBase64, createdAt }
 export default function ReceiptList({ payments = [] }) {
@@ -47,7 +48,7 @@ export default function ReceiptList({ payments = [] }) {
                 />
               ) : (
                 <div className={styles.placeholder}>
-                  <span className={styles.placeholderText}>No image</span>
+                  <span className={styles.placeholderText}>画像なし</span>
                 </div>
               )}
               {/* <div className={styles.meta}>
@@ -71,11 +72,12 @@ export default function ReceiptList({ payments = [] }) {
             onClick={(e) => e.stopPropagation()}
           >
             <button
+              type="button"
               className={styles.closeBtn}
               onClick={close}
               aria-label="閉じる"
             >
-              ×
+              <Icon name="close" size={20} />
             </button>
             <Image
               src={selected}

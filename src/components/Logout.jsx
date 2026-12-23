@@ -4,8 +4,11 @@ import { useState } from "react";
 import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import styles from "./Logout.module.css"; // 全部のページに見えるように
+import Icon from "./Icon";
 
-const Logout = () => {
+// variant: "text"（ヘッダー用・既定） / "icon"（サイドバー用のアイコンボタン） / "block"（学生プロフィール用の横いっぱいのボタン）
+// 見た目だけを切り替える。ログアウト処理（handleLogout）は共通。
+const Logout = ({ variant = "text", className = "" }) => {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
@@ -40,14 +43,43 @@ const Logout = () => {
     }
   };
 
+  if (variant === "icon") {
+    return (
+      <button
+        className={`${styles.iconBtn} ${className}`}
+        type="button"
+        onClick={handleLogout}
+        disabled={loading}
+        aria-label="ログアウト"
+        title="ログアウト"
+      >
+        <Icon name="logout" size={20} />
+      </button>
+    );
+  }
+
+  if (variant === "block") {
+    return (
+      <button
+        className={`${styles.blockBtn} ${className}`}
+        type="button"
+        onClick={handleLogout}
+        disabled={loading}
+      >
+        <Icon name="logout" size={18} />
+        {loading ? "ログアウト中…" : "ログアウト"}
+      </button>
+    );
+  }
+
   return (
     <button
-      className={styles.btn}
+      className={`${styles.btn} ${className}`}
       type="button"
       onClick={handleLogout}
       disabled={loading}
     >
-      {loading ? "Logging out..." : "Logout"}
+      {loading ? "ログアウト中…" : "ログアウト"}
     </button>
   );
 };

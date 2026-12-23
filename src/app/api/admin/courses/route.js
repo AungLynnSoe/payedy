@@ -1,3 +1,5 @@
+import { requirePermission, requireUser, requireStudentAccess, getAuthUser, canAccessStudent, unauthorized, forbidden } from "@/lib/apiAuth";
+import { hasPermission } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 function slugify(name) {
@@ -11,11 +13,15 @@ function slugify(name) {
 }
 
 export async function GET() {
+  const user = await requireUser();
+  if (user.error) return user.error;
   const courses = await prisma.course.findMany({ orderBy: { createdAt: "asc" } });
   return new Response(JSON.stringify(courses), { status: 200 });
 }
 
 export async function POST(req) {
+  const auth = await requirePermission("courses.manage");
+  if (auth.error) return auth.error;
   const body = await req.json();
   const { name, nameJa, nameEn, tuition, tuitionByYear, courseKey, year, pricePerMonth, fee, monthlyTemplate, paymentAcademicYear } = body;
   const displayName = name || nameJa || nameEn;
@@ -58,6 +64,8 @@ export async function POST(req) {
 }
 
 export async function DELETE(req) {
+  const auth = await requirePermission("courses.manage");
+  if (auth.error) return auth.error;
   try {
     const body = await req.json();
     const { code } = body;
@@ -71,6 +79,8 @@ export async function DELETE(req) {
 }
 
 export async function PUT(req) {
+  const auth = await requirePermission("courses.manage");
+  if (auth.error) return auth.error;
   try {
     const body = await req.json();
     const { code, name, nameJa, nameEn, tuition, tuitionByYear, year, pricePerMonth, fee, monthlyTemplate, paymentAcademicYear } = body;

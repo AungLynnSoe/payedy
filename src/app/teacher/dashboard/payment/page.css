@@ -1,180 +1,128 @@
-.paymentPage {
-  padding: 24px 20px;
-  max-width: 1100px;
-  margin: 0 auto;
-  box-sizing: border-box;
-  font-family: "Inter", "Noto Sans JP", system-ui, sans-serif;
-}
+/* 支払い一覧と集計（Payments.dc.html）
+   共通の見た目は globals.css の ui-* を使う。ここはこのページだけの指定で、
+   すべて .paymentPage の下に閉じ込める（global CSS なので他ページへ漏らさない）。 */
 
-.pageTitle {
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: #0F172A;
-  margin: 0 0 4px;
-  letter-spacing: -0.02em;
-}
+/* ─── コース × 学年の表 ─── */
+.paymentPage .courseYearTable { min-width: 640px; }
+.paymentPage .courseYearTable .courseName { font-weight: 600; }
+.paymentPage .remainingUnpaid { color: var(--error); }
 
-.loading { color: #64748B; font-size: 14px; }
-.muted   { color: #64748B; font-size: 13px; }
-
-/* ─── Course × Year table ─── */
-.courseYearTableWrap {
-  overflow-x: auto;
-  border: 1px solid #E2E8F0;
-  border-radius: 10px;
-  background: #fff;
-}
-
-.courseYearTable {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.courseYearTable th, .courseYearTable td {
-  padding: 10px 14px;
-  text-align: left;
-  border-bottom: 1px solid #E2E8F0;
-}
-
-.courseYearTable th {
-  font-size: 11px;
-  font-weight: 600;
-  color: #64748B;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  background: #F8FAFC;
-}
-
-.courseYearTable tbody tr:last-child td { border-bottom: none; }
-
-.remainingUnpaid { color: #DC2626; font-weight: 600; }
-
-/* ─── Chart section ─── */
-.chartSection { margin-top: 24px; }
-
-.sectionTitle {
-  font-size: 13px;
-  font-weight: 600;
-  color: #475569;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 12px;
-}
-
-.filterRow {
+/* ─── 月別グラフ ─── */
+.paymentPage .chartHead { flex-wrap: wrap; }
+.paymentPage .filterRow {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: 12px;
-  flex-wrap: wrap;
 }
+.paymentPage .courseSelect { width: auto; min-width: 200px; }
 
-.filterRow label { font-size: 13px; color: #64748B; }
+.paymentPage .chartScroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 
-.courseSelect {
-  padding: 7px 10px;
-  border-radius: 8px;
-  border: 1px solid #CBD5E1;
-  background: #fff;
-  font-size: 13px;
-  color: #0F172A;
-  transition: border-color 0.15s;
-}
-.courseSelect:focus { outline: none; border-color: #2563EB; }
-
-/* ─── Bar chart ─── */
-.chartScroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-
-.bars {
-  --chart-height: 180px;
-  --gap: 8px;
-  --bar: #93C5FD;      /* sequential blue, base step */
-  --bar-strong: #2563EB; /* sequential blue, top step — the month the story is about */
-  --bar-hover: #60A5FA;  /* one step darker than base, for the hover "lift" */
+.paymentPage .bars {
+  --chart-height: 220px;
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--gap);
+  gap: 12px;
   align-items: end;
   height: var(--chart-height);
-  padding: 28px 8px 0;
-  background: #F8FAFC;
-  border: 1px solid #E2E8F0;
-  border-radius: 10px;
+  margin-top: 4px;
+  padding-bottom: 0;
   width: 100%;
 }
 
-.barCol {
+.paymentPage .barCol {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   height: 100%;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   outline-offset: 2px;
 }
-.barCol:focus-visible { outline: 2px solid #2563EB; }
+.paymentPage .barCol:focus-visible { outline: 2px solid var(--primary); }
 
-.barStack {
+.paymentPage .barStack {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
+  gap: 6px;
   flex: 1;
   width: 100%;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--divider);
 }
 
-.bar {
+.paymentPage .bar {
   position: relative;
-  width: min(24px, 65%);
-  background: var(--bar);
-  border-radius: 4px 4px 0 0;
+  width: 100%;
+  max-width: 48px;
+  background: var(--primary);
+  border-radius: 8px 8px 2px 2px;
   transition: height 300ms ease, background-color 120ms ease;
 }
-.barMax  { background: var(--bar-strong); }
-.barHover:not(.barMax) { background: var(--bar-hover); }
+.paymentPage .barCurrent { background: var(--accent); }
+.paymentPage .barHover:not(.barCurrent) { background: var(--primary-dark); }
 
-/* Direct label — only on the extreme bar; the rest live in the hover tooltip */
-.barCapValue {
+/* 棒の上の値（「342万」） */
+.paymentPage .barCapValue {
   font-size: 11px;
-  font-weight: 600;
-  color: #475569;
+  color: var(--text-sub);
   font-variant-numeric: tabular-nums;
-  margin-bottom: 4px;
   white-space: nowrap;
 }
+.paymentPage .barCapMax { font-weight: 700; color: var(--text); }
 
-/* Hover/focus tooltip for every other bar */
-.barTooltip {
+/* hover / focus の正確な金額 */
+.paymentPage .barTooltip {
   position: absolute;
   bottom: 100%;
   left: 50%;
   transform: translateX(-50%);
-  margin-bottom: 6px;
+  margin-bottom: 24px;
   padding: 4px 8px;
-  background: #0F172A;
+  background: var(--text);
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   white-space: nowrap;
   pointer-events: none;
   z-index: 1;
 }
 
-.barMonth { font-size: 11px; color: #64748B; margin-top: 6px; }
-
-/* ─── Responsive ─── */
-@media (max-width: 640px) {
-  .paymentPage { padding: 16px 14px; }
-  .bars { --chart-height: 150px; --gap: 6px; min-width: 480px; }
-  .bar { width: min(18px, 55%); }
-  .barMonth, .barCapValue, .barTooltip { font-size: 10.5px; }
+.paymentPage .barMonth {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
-@media (max-width: 420px) {
-  .bars { --chart-height: 130px; --gap: 4px; min-width: 420px; }
-  .bar { width: min(14px, 50%); }
+.paymentPage .barMonthCurrent { color: var(--text); font-weight: 700; }
+
+.paymentPage .chartLegend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 14px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.paymentPage .legendSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+/* ─── レスポンシブ ─── */
+@media (max-width: 900px) {
+  .paymentPage .bars { gap: 8px; }
+}
+@media (max-width: 640px) {
+  .paymentPage .bars { gap: 6px; min-width: 520px; }
+  .paymentPage .barCapValue { font-size: 10px; }
+  .paymentPage .filterRow { width: 100%; }
+  .paymentPage .courseSelect { flex: 1; min-width: 0; }
 }

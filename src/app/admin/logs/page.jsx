@@ -2,10 +2,17 @@
 
 import React, { useEffect, useState } from "react";
 import { useRequireRole } from "@/lib/auth";
+import Icon from "@/components/Icon";
+import styles from "./page.module.css";
 
 const ACTION_LABELS = {
   LOGIN: "ログイン",
   USER_UPDATE: "ユーザー情報変更",
+  ROLE_CREATE: "ロールの追加",
+  ROLE_UPDATE: "ロールの権限の変更",
+  ROLE_DELETE: "ロールの削除",
+  STAFF_ROLE_UPDATE: "ロールの割り当て",
+  STAFF_ROLE_REMOVE: "ロールの割り当てを外す",
 };
 
 function formatTarget(log) {
@@ -41,98 +48,106 @@ export default function AdminLogsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const th = { padding: "8px 12px", fontWeight: 600, fontSize: 13, color: "#374151", whiteSpace: "nowrap", textAlign: "left" };
-  const td = { padding: "10px 12px", verticalAlign: "middle", fontSize: 14 };
-  const input = { padding: "8px 12px", borderRadius: 8, border: "1px solid #d1d5db", fontSize: 14 };
-
   return (
-    <div style={{ padding: "24px 20px", maxWidth: 1100, margin: "0 auto", fontFamily: "Inter, 'Noto Sans JP', system-ui, sans-serif", color: "#0F172A" }}>
-      <h1 style={{ fontSize: "1.4rem", fontWeight: 700, marginBottom: 20 }}>操作ログ</h1>
-      <div style={{ color: "#64748B", marginBottom: 20, fontSize: 13 }}>
-        管理者のログイン履歴と変更操作を確認できます(生徒のログインは記録対象外です)。
-      </div>
+    <div className="ui-page">
+      <header className="ui-page-head">
+        <div>
+          <p className="ui-eyebrow">管理者</p>
+          <h1>操作ログ</h1>
+          <p className={styles.lead}>
+            管理者のログイン履歴と変更操作を確認できます(生徒のログインは記録対象外です)。
+          </p>
+        </div>
+      </header>
 
       <form
         onSubmit={(e) => {
           e.preventDefault();
           fetchLogs();
         }}
-        style={{
-          display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center",
-          background: "#fff", border: "1px solid #E2E8F0", borderRadius: 12, padding: 16, marginBottom: 20,
-        }}
+        className={`ui-card ${styles.filters}`}
+        aria-label="ログの絞り込み"
       >
-        <input
-          type="text"
-          placeholder="操作者(メール/学籍番号)"
-          value={filters.actor}
-          onChange={(e) => setFilters((f) => ({ ...f, actor: e.target.value }))}
-          style={{ ...input, minWidth: 200 }}
-        />
-        <select
-          value={filters.action}
-          onChange={(e) => setFilters((f) => ({ ...f, action: e.target.value }))}
-          style={input}
-        >
-          <option value="">すべての種類</option>
-          {Object.entries(ACTION_LABELS).map(([key, label]) => (
-            <option key={key} value={key}>{label}</option>
-          ))}
-        </select>
-        <label style={{ fontSize: 13, color: "#374151", display: "flex", alignItems: "center", gap: 6 }}>
-          開始日
+        <label className={`ui-field ${styles.fieldWide}`}>
+          <span className="ui-label">操作者</span>
+          <input
+            type="text"
+            className="ui-input"
+            placeholder="メールまたは学籍番号"
+            value={filters.actor}
+            onChange={(e) => setFilters((f) => ({ ...f, actor: e.target.value }))}
+          />
+        </label>
+        <label className="ui-field">
+          <span className="ui-label">種類</span>
+          <select
+            className="ui-select"
+            value={filters.action}
+            onChange={(e) => setFilters((f) => ({ ...f, action: e.target.value }))}
+          >
+            <option value="">すべての種類</option>
+            {Object.entries(ACTION_LABELS).map(([key, label]) => (
+              <option key={key} value={key}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <label className="ui-field">
+          <span className="ui-label">開始日</span>
           <input
             type="date"
+            className="ui-input"
             value={filters.from}
             onChange={(e) => setFilters((f) => ({ ...f, from: e.target.value }))}
-            style={input}
           />
         </label>
-        <label style={{ fontSize: 13, color: "#374151", display: "flex", alignItems: "center", gap: 6 }}>
-          終了日
+        <label className="ui-field">
+          <span className="ui-label">終了日</span>
           <input
             type="date"
+            className="ui-input"
             value={filters.to}
             onChange={(e) => setFilters((f) => ({ ...f, to: e.target.value }))}
-            style={input}
           />
         </label>
-        <button
-          type="submit"
-          style={{ padding: "8px 20px", borderRadius: 8, border: "none", background: "#3b82f6", color: "#fff", fontWeight: 700, fontSize: 14, cursor: "pointer" }}
-        >
+        <button type="submit" className={`ui-btn ${styles.submit}`}>
+          <Icon name="search" size={18} />
           絞り込み
         </button>
       </form>
 
-      <div style={{ background: "#fff", border: "1px solid #E2E8F0", borderRadius: 12, padding: 16, overflowX: "auto" }}>
+      <section className={`ui-card ${styles.list}`} aria-label="ログ一覧">
         {loading ? (
-          <div style={{ color: "#888", padding: "12px 0" }}>読み込み中…</div>
+          <div className="ui-empty" role="status">読み込み中…</div>
         ) : logs.length === 0 ? (
-          <div style={{ color: "#888", padding: "12px 0" }}>該当するログはありません</div>
+          <div className="ui-empty">該当するログはありません</div>
         ) : (
-          <table style={{ width: "100%", borderCollapse: "collapse" }}>
-            <thead>
-              <tr style={{ background: "#f9fafb" }}>
-                <th style={th}>日時</th>
-                <th style={th}>操作者</th>
-                <th style={th}>種別</th>
-                <th style={th}>対象</th>
-              </tr>
-            </thead>
-            <tbody>
-              {logs.map((log) => (
-                <tr key={log.id} style={{ borderBottom: "1px solid #e5e7eb" }}>
-                  <td style={td}>{new Date(log.createdAt).toLocaleString("ja-JP")}</td>
-                  <td style={td}>{log.actorName ? `${log.actorName} (${log.actor})` : log.actor}</td>
-                  <td style={td}>{ACTION_LABELS[log.action] || log.action}</td>
-                  <td style={td}>{formatTarget(log)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          logs.map((log, i) => {
+            // 日付ごとの見出し（表示用。前の行と日付が変わったところに出す）
+            const day = new Date(log.createdAt).toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric", weekday: "short" });
+            const prevDay = i > 0
+              ? new Date(logs[i - 1].createdAt).toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric", weekday: "short" })
+              : null;
+            return (
+              <React.Fragment key={log.id}>
+                {day !== prevDay && <h2 className={styles.day}>{day}</h2>}
+                <div className={styles.row}>
+                  <time className={styles.time} dateTime={log.createdAt}>
+                    {new Date(log.createdAt).toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}
+                  </time>
+                  <span className={`ui-chip ${styles.kind}`} data-action={log.action}>
+                    {ACTION_LABELS[log.action] || log.action}
+                  </span>
+                  <p className={styles.text}>
+                    <strong>{log.actorName || log.actor}</strong>
+                    {log.actorName ? <span className={styles.actor}> ({log.actor})</span> : null}
+                  </p>
+                  <span className={styles.target}>{formatTarget(log)}</span>
+                </div>
+              </React.Fragment>
+            );
+          })
         )}
-      </div>
+      </section>
     </div>
   );
 }
