@@ -20,9 +20,21 @@ const ADMIN_PERMISSIONS = [
 
 const startsWith = (pathname, prefix) => pathname === prefix || pathname.startsWith(prefix + "/");
 
+// ログインの情報（JWT）を読む。
+// 本番（https）ではクッキーの名前が "__Secure-next-auth.session-token"、
+// 手元（http）では "next-auth.session-token" になるので、両方を探す。
+// （どちらも同じ秘密の鍵で暗号化されているので、偽物は読めない）
+async function readToken(req) {
+  const secret = process.env.NEXTAUTH_SECRET;
+  return (
+    (await getToken({ req, secret, secureCookie: true })) ||
+    (await getToken({ req, secret, secureCookie: false }))
+  );
+}
+
 export async function middleware(req) {
   const { pathname } = req.nextUrl;
-  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+  const token = await readToken(req);
   const go = (path) => NextResponse.redirect(new URL(path, req.url));
 
   // ログインしていない → ログイン画面へ
