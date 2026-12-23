@@ -1,3 +1,5 @@
+import { requirePermission, requireUser, requireStudentAccess, getAuthUser, canAccessStudent, unauthorized, forbidden } from "@/lib/apiAuth";
+import { hasPermission } from "@/lib/permissions";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getEntranceYearFromStudentId, getGradeInfo } from "@/lib/academicYear";
@@ -8,6 +10,8 @@ const COURSE_KEY_MAP = { w: "web", k: "kokusai", j: "japanese", i: "it", f: "glo
 // One-time migration: update all Student records to set courseId, grade, gradeJP, gradeEN
 // from their studentId, then sync Course.students counts.
 export async function POST() {
+  const auth = await requirePermission("students.manage");
+  if (auth.error) return auth.error;
   const students = await prisma.student.findMany();
   const courses = await prisma.course.findMany();
 

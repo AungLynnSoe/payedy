@@ -1,0 +1,319 @@
+/* 先生側のレイアウト（ハンドオフ §3） */
+.shell {
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 100vh;
+  background: var(--bg-page);
+}
+
+.main {
+  flex: 999 1 560px;
+  min-width: 0;
+  padding: 32px 40px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* 大きい画面で横に広がりすぎないよう、中身の幅に上限を付けて中央に寄せる */
+.main > * {
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+}
+
+.sidebar {
+  /* 幅は Sidebar.jsx が --sidebar-width に入れる（右端のドラッグで変わる） */
+  flex: 0 0 var(--sidebar-width, 240px);
+  width: var(--sidebar-width, 240px);
+  max-width: 100%;
+  background: var(--sidebar);
+  color: var(--sidebar-strong);
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  /* 画面の高さに固定し、本文だけがスクロールする */
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+/* 右端のつまみ（ドラッグで幅を変える） */
+.resizer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 2;
+}
+.resizer::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 2px;
+  background: transparent;
+  transition: background-color .15s ease;
+}
+.resizer:hover::after,
+.resizer:focus-visible::after,
+.dragging .resizer::after {
+  background: var(--accent);
+}
+.resizer:focus-visible { outline: none; }
+
+/* ドラッグ中は文字が選択されないように */
+.dragging,
+.dragging * {
+  user-select: none;
+  cursor: col-resize;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  text-decoration: none;
+  color: var(--sidebar-strong);
+}
+.brand:hover { color: var(--sidebar-strong); }
+
+.logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--on-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 18px;
+  flex: none;
+}
+
+.brandName {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 19px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 14px;
+  color: var(--sidebar-text);
+  white-space: nowrap;
+}
+.navItem:hover {
+  background: var(--sidebar-active);
+  color: var(--sidebar-strong);
+}
+
+.navIcon { flex: none; }
+
+.active,
+.active:hover {
+  background: var(--sidebar-active);
+  color: var(--sidebar-strong);
+  font-weight: 600;
+}
+.active .navIcon { color: var(--accent); }
+
+.foot {
+  margin-top: 0;
+  border-top: 1px solid var(--sidebar-line);
+  padding-top: 16px;
+}
+
+.user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 4px;
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--sidebar-line);
+  color: var(--sidebar-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex: none;
+}
+
+.userText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+/* 名前は省略せず、長いときは折り返して全部見せる */
+.userName {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  color: var(--sidebar-strong);
+}
+
+.userRole {
+  font-size: 12px;
+  color: var(--sidebar-muted);
+}
+
+/* テーマカラーのボタンとポップアップ */
+.tools {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+}
+button.navItem {
+  width: 100%;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+button.navItem[aria-expanded="true"] {
+  background: var(--sidebar-active);
+  color: var(--sidebar-strong);
+}
+/* サイドバーの右側に開く（サイドバーは中がスクロールするので、画面に固定して切れないようにする） */
+.themePopover {
+  position: fixed;
+  left: calc(var(--sidebar-width, 240px) + 12px);
+  bottom: 16px;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow-popover);
+  z-index: 200;
+}
+
+/* 短い名前はスマホのタブだけで使う */
+.navShort { display: none; }
+
+/* 900px 以下（スマホ・タブレット）:
+   上のバー = ロゴ・テーマカラー・ログアウト
+   下のタブ = メニュー（学生の画面と同じ形） */
+@media (max-width: 900px) {
+  .resizer { display: none; }
+  .sidebar {
+    flex: 1 1 100%;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    padding-top: max(10px, env(safe-area-inset-top));
+    height: auto;
+    overflow: visible;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand { padding: 0; margin-right: auto; }
+  .brandName { font-size: 17px; }
+
+  /* 下のタブ */
+  .nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    flex-direction: row;
+    gap: 0;
+    padding: 6px 4px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+    background: var(--sidebar);
+    border-top: 1px solid var(--sidebar-line);
+  }
+  .nav .navItem {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    min-height: 54px;
+    padding: 4px 2px;
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .nav .navIcon { width: 22px; height: 22px; }
+  .nav .active,
+  .nav .active:hover { background: transparent; color: var(--sidebar-strong); }
+  .nav .active .navShort { font-weight: 700; }
+  /* 長い名前は画面には出さず、読み上げ用に残す */
+  .nav .navLabel {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .nav .navShort {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .foot {
+    margin-top: 0;
+    border-top: none;
+    padding-top: 0;
+  }
+  .avatar,
+  .userText { display: none; }
+  .tools { margin-top: 0; flex-direction: row; }
+  button.navItem { width: auto; min-height: 40px; }
+  .tools button.navItem span { display: none; }
+  .themePopover {
+    left: auto;
+    right: 12px;
+    top: 64px;
+    bottom: auto;
+    max-height: calc(100dvh - 160px);
+  }
+  /* 下のタブに中身が隠れないように */
+  .main { padding: 24px 24px calc(96px + env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 640px) {
+  .main { padding: 16px 16px calc(88px + env(safe-area-inset-bottom)); }
+}

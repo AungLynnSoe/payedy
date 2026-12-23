@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from "react";
 import Img from "next/image";
+import Icon from "./Icon";
 
 export default function ReceiptBase64Upload({ studentId, initialMonth }) {
   const [file, setFile] = useState(null);
@@ -63,35 +64,56 @@ export default function ReceiptBase64Upload({ studentId, initialMonth }) {
   };
 
   return (
-    <div style={{ border: "1px dashed #ddd", padding: 12, borderRadius: 6, maxWidth: 720 }}>
-      <h4>レシート（Base64）アップロード</h4>
-      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-        <label>金額:<input type="number" value={amount} onChange={(e) => setAmount(e.target.value)} style={{ marginLeft: 6 }} /></label>
-        <label>支払い月:<input type="month" value={month} onChange={(e) => setMonth(e.target.value)} style={{ marginLeft: 6 }} /></label>
-        <label>画像:<input type="file" accept="image/*" onChange={handleFileChange} style={{ marginLeft: 6 }} /></label>
-        <button onClick={handleSave} disabled={saving} style={{ marginLeft: 6 }}>{saving ? "保存中..." : "保存（Base64で保存）"}</button>
+    <div className="ui-card" style={{ maxWidth: 720, display: "flex", flexDirection: "column", gap: 18 }}>
+      <h4 className="ui-section-title">レシートをアップロード</h4>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12, alignItems: "end" }}>
+        <label className="ui-field">
+          <span className="ui-label">金額</span>
+          <span className="ui-input-affix">
+            <span aria-hidden="true">¥</span>
+            <input className="ui-input" type="number" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} />
+          </span>
+        </label>
+        <label className="ui-field">
+          <span className="ui-label">支払い月</span>
+          <input className="ui-input" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+        </label>
+        <label className="ui-field">
+          <span className="ui-label">画像</span>
+          <input className="ui-input" type="file" accept="image/*" onChange={handleFileChange} style={{ paddingTop: 10, paddingBottom: 10 }} />
+        </label>
+        <button type="button" className="ui-btn" onClick={handleSave} disabled={saving}>{saving ? "保存中..." : "保存する"}</button>
       </div>
-      {error && <div style={{ color: "red", marginTop: 8 }}>{error}</div>}
-      <div style={{ marginTop: 12 }}>
-        <strong>プレビュー</strong>
-        <div style={{ marginTop: 8 }}>
-          {base64 ? <Img src={base64} alt="preview" width={400} height={300} style={{ maxWidth: "100%", height: "auto" }} unoptimized /> : <div style={{ color: "#666" }}>画像を選択するとここにプレビューされます</div>}
+      {error && <div className="ui-banner ui-banner-error" role="alert"><Icon name="alert" size={18} />{error}</div>}
+      <div className="ui-field">
+        <span className="ui-label">プレビュー</span>
+        <div>
+          {base64
+            ? <Img src={base64} alt="preview" width={400} height={300} style={{ maxWidth: "100%", height: "auto", borderRadius: "var(--radius)" }} unoptimized />
+            : <div className="ui-hint">画像を選択するとここにプレビューされます</div>}
         </div>
       </div>
-      <div style={{ marginTop: 18 }}>
-        <strong>保存済みレシート（この学生）</strong>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px,1fr))", gap: 12, marginTop: 10 }}>
-          {payments.length === 0 && <div style={{ color: "#666" }}>まだレシートがありません</div>}
-          {payments.map((p) => (
-            <div key={p.paymentId || p.id} style={{ border: "1px solid #eee", padding: 8, borderRadius: 6 }}>
-              <div style={{ fontSize: 12, color: "#333" }}>金額: ¥{Number(p.amount).toLocaleString()}</div>
-              <div style={{ fontSize: 12, color: "#666" }}>月: {p.month}</div>
-              <div style={{ marginTop: 8 }}>
-                {p.receiptBase64 ? <Img src={p.receiptBase64} alt={`receipt`} width={200} height={150} style={{ width: "100%", height: "auto" }} unoptimized /> : <div style={{ color: "#999" }}>画像なし</div>}
+      <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+        <span className="ui-label">保存済みレシート（この学生）</span>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px,1fr))", gap: 12 }}>
+          {payments.length === 0 && <div className="ui-hint">まだレシートがありません</div>}
+          {payments.map((p) => {
+            const statusLabel = p.verified ? "承認済み" : (p.status || "-");
+            return (
+              <div key={p.paymentId || p.id} style={{ background: "var(--bg-page)", borderRadius: "var(--radius)", padding: 12, display: "flex", flexDirection: "column", gap: 6 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                  <span style={{ fontSize: 14, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>¥{Number(p.amount).toLocaleString()}</span>
+                  <span className="ui-chip" data-status={statusLabel}>{statusLabel}</span>
+                </div>
+                <div className="ui-hint">月: {p.month}</div>
+                <div>
+                  {p.receiptBase64
+                    ? <Img src={p.receiptBase64} alt={`receipt`} width={200} height={150} style={{ width: "100%", height: "auto", borderRadius: "var(--radius-sm)" }} unoptimized />
+                    : <div className="ui-hint">画像なし</div>}
+                </div>
               </div>
-              <div style={{ marginTop: 6, fontSize: 12 }}>状態: {p.status || "-"} {p.verified ? "(承認済み)" : ""}</div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </div>

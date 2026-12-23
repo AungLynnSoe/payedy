@@ -7,6 +7,8 @@ import receiptStyles from "@/components/ReceiptList.module.css";
 import PaymentSchedule from "@/components/PaymentSchedule";
 import { getAcademicYear, getGradeInfo } from "@/lib/academicYear";
 import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
+import Icon from "@/components/Icon";
 
 export default function StudentDashboardIdPage() {
   const { data: session, status } = useSession();
@@ -251,7 +253,14 @@ export default function StudentDashboardIdPage() {
     finally { setMigrating(false); }
   };
 
-  if (status === "unauthenticated") return <div className={styles.center}><h2>サインインしてください</h2><button onClick={() => signIn()}>サインイン</button></div>;
+  if (status === "unauthenticated") return (
+    <div className="ui-page">
+      <section className={`ui-card ${styles.center}`}>
+        <h2 className="ui-section-title">サインインしてください</h2>
+        <button className="ui-btn" onClick={() => signIn()}>サインイン</button>
+      </section>
+    </div>
+  );
 
   const baseTotal = Number(courseInfo?.totalFee ?? courseInfo?.pricePerMonth ?? computedTuition ?? student?.totalFees ?? 0);
   const totalDiscount = discounts.reduce((s, d) => s + (Number(d.amount) || 0), 0);
@@ -261,132 +270,197 @@ export default function StudentDashboardIdPage() {
   const progress = total ? Math.min((paid / total) * 100, 100) : 0;
 
   return (
-    <main className={styles.container}>
-      <header className={styles.tabs}>
+    <div className="ui-page">
+      {/* パンくず（先生用） */}
+      {isTeacher && (
+        <nav aria-label="パンくずリスト" className={`ui-breadcrumb ${styles.breadcrumb}`}>
+          <Link href="/teacher/dashboard/course">コース</Link>
+          <span aria-hidden="true">/</span>
+          {student?.courseId && (
+            <>
+              <Link href={`/teacher/dashboard/course/${encodeURIComponent(student.courseId)}`}>
+                {courseInfo?.name ?? student?.courseKey ?? student.courseId}
+              </Link>
+              <span aria-hidden="true">/</span>
+            </>
+          )}
+          <span aria-current="page">{student?.name || "学生の詳細"}</span>
+        </nav>
+      )}
+
+      {/* 学生のカード */}
+      <section className={`ui-card ${styles.profileCard}`}>
+        <div className={styles.avatarCircle} aria-hidden="true">
+          {(student?.name || session?.user?.name || "?").charAt(0).toUpperCase()}
+        </div>
+        <div className={styles.profileInfo}>
+          <h1 className={styles.profileName}>{student?.name || session?.user?.name || "未設定"}</h1>
+          <p className={styles.profileMeta}>
+            <span>{courseInfo?.name ?? student?.courseKey ?? "未設定"}</span>
+            {student?.gradeJP && <span>{student.gradeJP}</span>}
+            <span className="ui-num">{student?.studentId || routeId}</span>
+            {student?.email && <span>{student.email}</span>}
+          </p>
+        </div>
+        {isTeacher && (
+          <div className={styles.profileActions}>
+            <a href="#discount" className="ui-btn ui-btn-secondary" onClick={() => setActiveTab("overview")}>
+              <Icon name="tag" />割引を追加
+            </a>
+            <button className="ui-btn ui-btn-secondary" onClick={handleMigrateYear} disabled={migrating}>
+              <Icon name="arrowRight" />{migrating ? "移行中..." : "次の年度へ移行"}
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* 3つのカード */}
+      <div className="ui-stats">
+        <article className="ui-card">
+          <p className="ui-stat-label">学費合計</p>
+          <p className={`ui-stat-value ${styles.statValue}`}>¥{total.toLocaleString()}</p>
+          <p className="ui-stat-note">割引 ¥{totalDiscount.toLocaleString()}</p>
+        </article>
+        <article className="ui-card">
+          <p className="ui-stat-label">支払い済み</p>
+          <p className={`ui-stat-value ${styles.statValue} ${styles.paid}`}>¥{paid.toLocaleString()}</p>
+          <p className="ui-stat-note">{progress.toFixed(1)}% 支払い済み</p>
+        </article>
+        <article className="ui-card ui-card-strong">
+          <p className="ui-stat-label">残額</p>
+          <p className={`ui-stat-value ${styles.statValue}`}>¥{remaining.toLocaleString()}</p>
+          <div
+            className={`ui-progress ${styles.strongProgress}`}
+            role="progressbar"
+            aria-label="支払いの進み具合"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(progress)}
+          >
+            <span style={{ width: `${progress}%` }} />
+          </div>
+        </article>
+      </div>
+
+      {/* タブ */}
+      <div className="ui-seg" role="tablist" aria-label="表示の切り替え">
         {["overview","history","upload","profile"].map((tab) => (
-          <button key={tab} className={`${styles.tab} ${activeTab === tab ? styles.active : ""}`} onClick={() => setActiveTab(tab)}>
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab}
+            className="ui-seg-btn"
+            onClick={() => setActiveTab(tab)}
+          >
             {tab === "overview" ? "概要" : tab === "history" ? "毎月の支払い" : tab === "upload" ? "レシートをアップロード" : "プロフィール"}
           </button>
         ))}
-      </header>
+      </div>
 
       {activeTab === "overview" && (
-        <div className={styles.overviewWrap}>
-          {/* Profile header */}
-          <section className={styles.card}>
-            <div className={styles.profileHeader}>
-              <div className={styles.avatarCircle}>
-                {(student?.name || session?.user?.name || "?").charAt(0).toUpperCase()}
-              </div>
-              <div className={styles.profileHeaderInfo}>
-                <div className={styles.profileHeaderName}>{student?.name || session?.user?.name || "未設定"}</div>
-                <div className={styles.profileHeaderMeta}>
-                  <span>{student?.studentId || routeId}</span>
-                  <span className={styles.dot}>·</span>
-                  <span>{courseInfo?.name ?? student?.courseKey ?? "未設定"}</span>
-                  {student?.gradeJP && <><span className={styles.dot}>·</span><span>{student.gradeJP}</span></>}
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Progress + Stats */}
-          <section className={styles.card}>
-            <div className={styles["progress-row"]}>
-              <span className={styles.label}>支払い進捗</span>
-              <span className={styles.percent}>{progress.toFixed(1)}%</span>
-            </div>
-            <div className={styles["progress-wrap"]}>
-              <div className={styles["progress-bar"]} style={{ width: `${progress}%` }} />
-            </div>
-            <div className={styles.stats}>
-              <article className={styles.stat}>
-                <div className={styles["stat-label"]}>総学費</div>
-                <div className={styles["stat-value"]}>{total.toLocaleString()}円</div>
-              </article>
-              <article className={styles.stat}>
-                <div className={styles["stat-label"]}>支払い済み</div>
-                <div className={`${styles["stat-value"]} ${styles.paid}`}>{paid.toLocaleString()}円</div>
-              </article>
-              <article className={styles.stat}>
-                <div className={styles["stat-label"]}>残り</div>
-                <div className={`${styles["stat-value"]} ${styles.remain}`}>{remaining.toLocaleString()}円</div>
-              </article>
-            </div>
-          </section>
-
+        <>
           {/* Teacher: discount panel */}
           {isTeacher && (
-            <section className={styles.card}>
-              <h3 className={styles.sectionTitle}>割引管理</h3>
+            <section id="discount" className={`ui-card ${styles.discountCard}`}>
+              <div className="ui-card-head">
+                <h2 className="ui-section-title">割引管理</h2>
+              </div>
               {discounts.length > 0 && (
-                <div className={styles.discountListBox}>
+                <ul className={styles.discountList}>
                   {discounts.map((d) => (
-                    <div key={d.id} className={styles.discountItem}>
+                    <li key={d.id} className={styles.discountItem}>
                       <span className={styles.discountReason}>{d.reason}</span>
                       <span className={styles.discountAmt}>−¥{Number(d.amount).toLocaleString()}</span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
               <div className={styles.discountForm}>
-                <input className={styles.discountInput} type="text" placeholder="割引理由" value={newReason} onChange={(e) => setNewReason(e.target.value)} />
-                <input className={styles.discountAmount} type="number" placeholder="金額" value={newAmount} onChange={(e) => setNewAmount(e.target.value)} />
-                <button className={styles.discountSave} onClick={handleAddDiscount}>追加</button>
+                <label className={`ui-field ${styles.discountReasonField}`}>
+                  <span className="ui-label">割引理由</span>
+                  <input className="ui-input" type="text" placeholder="割引理由" value={newReason} onChange={(e) => setNewReason(e.target.value)} />
+                </label>
+                <label className={`ui-field ${styles.discountAmountField}`}>
+                  <span className="ui-label">金額</span>
+                  <span className="ui-input-affix">
+                    <span aria-hidden="true">¥</span>
+                    <input className="ui-input" type="number" placeholder="金額" value={newAmount} onChange={(e) => setNewAmount(e.target.value)} />
+                  </span>
+                </label>
+                <button className="ui-btn" onClick={handleAddDiscount}>
+                  <Icon name="plus" />追加
+                </button>
               </div>
-              <button className={styles.migrateBtn} onClick={handleMigrateYear} disabled={migrating}>
-                {migrating ? "移行中..." : "年度移行"}
-              </button>
             </section>
           )}
 
           {/* Payment history */}
-          <section className={styles.card}>
-            <h3 className={styles.sectionTitle}>支払い履歴</h3>
+          <section className="ui-card ui-card-flush">
+            <div className="ui-card-head">
+              <h2 className="ui-section-title">支払い履歴</h2>
+            </div>
             {payments.length === 0 ? (
-              <p className={styles.emptyMsg}>支払い履歴がありません</p>
+              <p className="ui-empty">支払い履歴がありません</p>
             ) : (
-              <div className={styles.tableWrap}>
-                <table className={styles.paymentTable}>
+              <div className="ui-table-wrap">
+                <table className={`ui-table ${styles.paymentTable}`}>
                   <thead>
-                    <tr><th>日付</th><th>金額</th><th>方法</th><th>状態</th><th>領収書</th></tr>
+                    <tr>
+                      <th>日付</th>
+                      <th className="ui-amount">金額</th>
+                      <th>方法</th>
+                      <th>ステータス</th>
+                      <th>領収書</th>
+                      <th className={styles.thRight}>操作</th>
+                    </tr>
                   </thead>
                   <tbody>
                     {payments.map((p) => {
                       const date = p.createdAt ? new Date(p.createdAt) : new Date();
                       const pid = p.paymentId || p.id;
-                      const statusCls = p.verified ? styles.badgeApproved : p.status === "却下" ? styles.badgeRejected : styles.badgePending;
                       const statusLabel = p.verified ? "承認済み" : p.status === "却下" ? "却下" : "確認中";
                       return (
                         <tr key={pid}>
-                          <td data-label="日付">
+                          <td>
                             <div className={styles.dateCell}>
-                              <span>{date.toLocaleDateString("ja-JP")}</span>
+                              <span className={styles.dateText}>{date.toLocaleDateString("ja-JP")}</span>
                               <span className={styles.timeText}>{date.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}</span>
                             </div>
                           </td>
-                          <td className={styles.amountCell} data-label="金額">¥{Number(p.amount).toLocaleString()}</td>
-                          <td data-label="方法">{p.paymentMethod || "-"}</td>
-                          <td data-label="状態">
-                            <span className={`${styles.statusBadge} ${statusCls}`}>{statusLabel}</span>
+                          <td className="ui-amount">¥{Number(p.amount).toLocaleString()}</td>
+                          <td className={styles.methodCell}>{p.paymentMethod || "-"}</td>
+                          <td>
+                            <span className="ui-chip" data-status={statusLabel}>{statusLabel}</span>
                             {p.rejectReason && <div className={styles.rejectReason}>{p.rejectReason}</div>}
                           </td>
-                          <td data-label="領収書">
-                            <div className={styles.paymentAction}>
-                              {p.receiptBase64
-                                ? <img src={p.receiptBase64} alt="receipt" className={receiptStyles.thumb} onClick={() => setLightboxSrc(p.receiptBase64)} />
-                                : <span className={styles.noImg}>なし</span>}
+                          <td>
+                            {p.receiptBase64
+                              ? (
+                                <button
+                                  type="button"
+                                  className={styles.thumbBtn}
+                                  aria-label="領収書を拡大して表示"
+                                  onClick={() => setLightboxSrc(p.receiptBase64)}
+                                >
+                                  <img src={p.receiptBase64} alt="" className={`${receiptStyles.thumb} ${styles.thumb}`} />
+                                </button>
+                              )
+                              : <span className={styles.noImg}>—</span>}
+                          </td>
+                          <td>
+                            <div className="ui-table-actions">
                               {isTeacher && !p.verified && p.status !== "却下" && (
                                 <>
-                                  <button className={styles.approveBtn} onClick={() => handleApprovePayment(pid)}>承認</button>
-                                  <button className={styles.rejectBtn} onClick={() => handleRejectPayment(pid)}>却下</button>
+                                  <button className="ui-btn ui-btn-sm" onClick={() => handleApprovePayment(pid)}>承認</button>
+                                  <button className="ui-btn ui-btn-danger ui-btn-sm" onClick={() => handleRejectPayment(pid)}>却下</button>
                                 </>
                               )}
                               {isTeacher && p.verified && (
-                                <button className={styles.revertBtn} onClick={() => handleRevertPayment(pid)}>却下に戻す</button>
+                                <button className="ui-btn ui-btn-secondary ui-btn-sm" onClick={() => handleRevertPayment(pid)}>取り消し</button>
                               )}
                               {!isTeacher && !p.verified && p.status !== "却下" && (
-                                <button className={styles.deleteBtn} onClick={() => handleDeletePayment(pid)}>削除</button>
+                                <button className="ui-btn ui-btn-danger ui-btn-sm" onClick={() => handleDeletePayment(pid)}>削除</button>
                               )}
                             </div>
                           </td>
@@ -402,52 +476,64 @@ export default function StudentDashboardIdPage() {
           {lightboxSrc && (
             <div className={receiptStyles.modal} onClick={() => setLightboxSrc(null)}>
               <div className={receiptStyles.modalContent} onClick={(e) => e.stopPropagation()}>
-                <button className={receiptStyles.closeBtn} onClick={() => setLightboxSrc(null)}>×</button>
-                <img src={lightboxSrc} alt="receipt-large" className={receiptStyles.modalImage} />
+                <button
+                  type="button"
+                  className={`${receiptStyles.closeBtn} ${styles.lightboxClose}`}
+                  aria-label="閉じる"
+                  onClick={() => setLightboxSrc(null)}
+                >
+                  <Icon name="close" />
+                </button>
+                <img src={lightboxSrc} alt="領収書" className={receiptStyles.modalImage} />
               </div>
             </div>
           )}
-        </div>
+        </>
       )}
 
       {activeTab === "history" && (
-        <section className={styles.card}>
+        <section className={`ui-card ${styles.scheduleCard}`}>
           <PaymentSchedule student={student} courseInfo={courseInfo} payments={payments} />
         </section>
       )}
 
       {activeTab === "upload" && (
-        <section className={styles.uploadSection}>
-          <h2 className={styles.uploadTitle}>領収書アップロード</h2>
-          <p className={styles.uploadSubtitle}>支払いの証明として領収書画像を提出してください</p>
+        <section className={`ui-card ${styles.uploadCard}`}>
+          <div className={styles.uploadHead}>
+            <h2 className="ui-section-title">領収書アップロード</h2>
+            <p className={styles.uploadSubtitle}>支払いの証明として領収書画像を提出してください</p>
+          </div>
           <div className={styles.uploadForm}>
-            <div className={styles.uploadField}>
-              <span className={styles.uploadLabel}>対象月</span>
+            <label className="ui-field">
+              <span className="ui-label">対象月</span>
               <input
                 type="month"
-                className={styles.uploadInput}
+                className="ui-input"
                 value={receiptMonth}
                 onChange={(e) => setReceiptMonth(e.target.value)}
               />
-            </div>
-            <div className={styles.uploadField}>
-              <span className={styles.uploadLabel}>支払い金額（円）</span>
-              <input
-                type="number"
-                className={styles.uploadInput}
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="例: 86000"
-                min="0"
-              />
-            </div>
-            <div className={styles.uploadField}>
-              <span className={styles.uploadLabel}>領収書画像</span>
+            </label>
+            <label className="ui-field">
+              <span className="ui-label">支払い金額（円）</span>
+              <span className="ui-input-affix">
+                <span aria-hidden="true">¥</span>
+                <input
+                  type="number"
+                  className="ui-input"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="例: 86000"
+                  min="0"
+                />
+              </span>
+            </label>
+            <div className="ui-field">
+              <span className="ui-label">領収書画像</span>
               <label className={styles.uploadFileLabel}>
                 <input
                   type="file"
                   accept="image/*"
-                  style={{ display: "none" }}
+                  className={styles.fileInput}
                   onChange={(e) => {
                     const f = e.target.files?.[0];
                     setFile(f);
@@ -456,59 +542,58 @@ export default function StudentDashboardIdPage() {
                 />
                 {previewUrl ? (
                   <div className={styles.uploadPreview}>
-                    <img src={previewUrl} alt="preview" className={styles.uploadPreviewImg} />
+                    <img src={previewUrl} alt="選択した領収書のプレビュー" className={styles.uploadPreviewImg} />
                     <span className={styles.uploadPreviewName}>{file?.name}</span>
                     <span className={styles.uploadPreviewChange}>クリックして変更</span>
                   </div>
                 ) : (
                   <div className={styles.uploadDropArea}>
-                    <span className={styles.uploadDropIcon}>📎</span>
+                    <span className={styles.uploadDropIcon}><Icon name="camera" size={26} /></span>
                     <span className={styles.uploadDropText}>クリックしてファイルを選択</span>
                     <span className={styles.uploadDropHint}>JPG・PNG・GIF 対応</span>
                   </div>
                 )}
               </label>
             </div>
-            <div className={styles.uploadBtnWrap}>
-              <button
-                className={styles.uploadBtn}
-                onClick={() => handleReceiptUpload(receiptMonth || undefined)}
-                disabled={uploading || !file || !amount || !receiptMonth}
-              >
-                {uploading ? "アップロード中..." : "送信する"}
-              </button>
-            </div>
+            <button
+              className="ui-btn ui-btn-lg ui-btn-block"
+              onClick={() => handleReceiptUpload(receiptMonth || undefined)}
+              disabled={uploading || !file || !amount || !receiptMonth}
+            >
+              <Icon name="upload" />
+              {uploading ? "アップロード中..." : "送信する"}
+            </button>
           </div>
         </section>
       )}
 
       {activeTab === "profile" && (
-        <section className={styles.card}>
-          <div className={styles.profilePageWrap}>
-            <div className={styles.profilePageAvatar}>
+        <section className={`ui-card ${styles.profilePage}`}>
+          <div className={styles.profilePageHead}>
+            <div className={styles.profilePageAvatar} aria-hidden="true">
               {session?.user?.image
-                ? <img src={session.user.image} alt="avatar" className={styles.profilePageImg} referrerPolicy="no-referrer" />
+                ? <img src={session.user.image} alt="" className={styles.profilePageImg} referrerPolicy="no-referrer" />
                 : <span>{(student?.name || session?.user?.name || "?").charAt(0).toUpperCase()}</span>
               }
             </div>
-            <div className={styles.profilePageName}>{student?.name || session?.user?.name || "未設定"}</div>
-            <div className={styles.profileGrid}>
-              {[
-                { label: "メールアドレス", value: student?.email || session?.user?.email || "-" },
-                { label: "学籍番号", value: student?.studentId || routeId || "未登録" },
-                { label: "コース", value: courseInfo?.name ?? student?.courseKey ?? "未設定" },
-                { label: "学年", value: student?.gradeJP || "-" },
-                { label: "入学年", value: student?.entranceYear ? `${student.entranceYear}年` : "-" },
-              ].map(({ label, value }) => (
-                <div key={label} className={styles.profileGridItem}>
-                  <span className={styles.profileGridLabel}>{label}</span>
-                  <span className={styles.profileGridValue}>{value}</span>
-                </div>
-              ))}
-            </div>
+            <h2 className={styles.profilePageName}>{student?.name || session?.user?.name || "未設定"}</h2>
           </div>
+          <dl className={styles.profileList}>
+            {[
+              { label: "メールアドレス", value: student?.email || session?.user?.email || "-" },
+              { label: "学籍番号", value: student?.studentId || routeId || "未登録" },
+              { label: "コース", value: courseInfo?.name ?? student?.courseKey ?? "未設定" },
+              { label: "学年", value: student?.gradeJP || "-" },
+              { label: "入学年", value: student?.entranceYear ? `${student.entranceYear}年` : "-" },
+            ].map(({ label, value }) => (
+              <div key={label} className={styles.profileRow}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       )}
-    </main>
+    </div>
   );
 }

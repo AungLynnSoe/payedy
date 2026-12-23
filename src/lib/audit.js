@@ -4,6 +4,11 @@ import { prisma } from "@/lib/prisma";
 export const AUDIT_ACTION_LABELS = {
   LOGIN: "ログイン",
   USER_UPDATE: "ユーザー情報変更",
+  ROLE_CREATE: "ロールの追加",
+  ROLE_UPDATE: "ロールの権限の変更",
+  ROLE_DELETE: "ロールの削除",
+  STAFF_ROLE_UPDATE: "ロールの割り当て",
+  STAFF_ROLE_REMOVE: "ロールの割り当てを外す",
 };
 
 /**

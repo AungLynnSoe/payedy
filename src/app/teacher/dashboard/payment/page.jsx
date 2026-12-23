@@ -161,38 +161,48 @@ export default function TeacherPaymentsPage() {
   const rawMax = Math.max(...monthlyTotals);
   const monthMax = rawMax || 1;
   const maxIdx = rawMax > 0 ? monthlyTotals.indexOf(rawMax) : -1;
+  const currentMonthIdx = new Date().getMonth();
+  const shortYen = (amt) => (amt >= 10000 ? `${Math.round(amt / 10000).toLocaleString()}万` : `¥${Number(amt).toLocaleString()}`);
 
   return (
-    <main className="paymentPage">
-      <h1 className="pageTitle">支払金 - 全ての支払い</h1>
-      {loading && <div className="loading">読み込み中…</div>}
+    <div className="ui-page paymentPage">
+      <div className="ui-page-head">
+        <div>
+          <p className="ui-eyebrow">全ての支払い</p>
+          <h1>支払い</h1>
+        </div>
+      </div>
 
-      <section className="chartSection">
-        <h2 className="sectionTitle">コース別・学年別 支払い状況</h2>
+      {loading && <p className="ui-banner" role="status">読み込み中…</p>}
+
+      <section className="ui-card ui-card-flush">
+        <div className="ui-card-head">
+          <h2 className="ui-section-title">コース別・学年別の入金状況</h2>
+        </div>
         {courseYearRows.length === 0 ? (
-          <div className="muted">集計中...</div>
+          <p className="ui-empty">集計中...</p>
         ) : (
-          <div className="courseYearTableWrap">
-            <table className="courseYearTable">
+          <div className="ui-table-wrap">
+            <table className="ui-table courseYearTable">
               <thead>
                 <tr>
                   <th>コース</th>
                   <th>学年</th>
-                  <th>人数</th>
-                  <th>予定金額</th>
-                  <th>入金済み</th>
-                  <th>残額</th>
+                  <th className="ui-amount">人数</th>
+                  <th className="ui-amount">予定金額</th>
+                  <th className="ui-amount">入金済み</th>
+                  <th className="ui-amount">残額</th>
                 </tr>
               </thead>
               <tbody>
                 {courseYearRows.map((r) => (
                   <tr key={r.key}>
-                    <td>{r.courseName}</td>
-                    <td>{r.yearLabel}</td>
-                    <td>{r.studentCount}</td>
-                    <td>¥{r.expectedTotal.toLocaleString()}</td>
-                    <td>¥{r.paidTotal.toLocaleString()}</td>
-                    <td className={r.remaining > 0 ? "remainingUnpaid" : ""}>¥{r.remaining.toLocaleString()}</td>
+                    <td className="courseName">{r.courseName}</td>
+                    <td className="ui-sub">{r.yearLabel}</td>
+                    <td className="ui-amount">{r.studentCount}</td>
+                    <td className="ui-amount">¥{r.expectedTotal.toLocaleString()}</td>
+                    <td className="ui-amount">¥{r.paidTotal.toLocaleString()}</td>
+                    <td className={`ui-amount ${r.remaining > 0 ? "remainingUnpaid" : ""}`}>¥{r.remaining.toLocaleString()}</td>
                   </tr>
                 ))}
               </tbody>
@@ -201,49 +211,56 @@ export default function TeacherPaymentsPage() {
         )}
       </section>
 
-      <section className="chartSection">
-        <h2 className="sectionTitle">月別支払い合計</h2>
-        <div className="filterRow">
-          <label htmlFor="courseSelect">コース:</label>
-          <select id="courseSelect" className="courseSelect" value={selectedCourse} onChange={(e) => setSelectedCourse(e.target.value)}>
-            <option value="all">全てのコース</option>
-            {courseYearRows.map((r) => (
-              <option key={r.key} value={r.key}>{r.courseName} {r.yearLabel}</option>
-            ))}
-          </select>
+      <section className="ui-card">
+        <div className="ui-card-head chartHead">
+          <h2 className="ui-section-title">月別の入金額</h2>
+          <div className="filterRow">
+            <label htmlFor="courseSelect" className="ui-label">コース</label>
+            <select id="courseSelect" className="ui-select courseSelect" value={selectedCourse} onChange={(e) => setSelectedCourse(e.target.value)}>
+              <option value="all">全てのコース</option>
+              {courseYearRows.map((r) => (
+                <option key={r.key} value={r.key}>{r.courseName} {r.yearLabel}</option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div className="chartScroll">
           <div className="bars">
             {monthlyTotals.map((amt, i) => {
-              const h = Math.round((amt / monthMax) * 140);
+              const h = Math.round((amt / monthMax) * 150);
               const isMax = i === maxIdx;
               const isHover = hoverIdx === i;
+              const isCurrent = i === currentMonthIdx;
               return (
                 <div
                   key={i}
                   className="barCol"
                   tabIndex={0}
+                  aria-label={`${monthLabels[i]} ¥${Number(amt || 0).toLocaleString()}`}
                   onMouseEnter={() => setHoverIdx(i)}
                   onMouseLeave={() => setHoverIdx(null)}
                   onFocus={() => setHoverIdx(i)}
                   onBlur={() => setHoverIdx(null)}
                 >
                   <div className="barStack">
-                    {isMax && amt > 0 && <div className="barCapValue">¥{Number(amt).toLocaleString()}</div>}
-                    <div className={`bar ${isMax ? "barMax" : ""} ${isHover ? "barHover" : ""}`} style={{ height: Math.max(4, h) }}>
-                      {isHover && !isMax && (
+                    {amt > 0 && <div className={`barCapValue ${isMax ? "barCapMax" : ""}`}>{shortYen(amt)}</div>}
+                    <div className={`bar ${isCurrent ? "barCurrent" : ""} ${isHover ? "barHover" : ""}`} style={{ height: Math.max(6, h) }}>
+                      {isHover && (
                         <div className="barTooltip" role="tooltip">¥{Number(amt || 0).toLocaleString()}</div>
                       )}
                     </div>
                   </div>
-                  <div className="barMonth">{monthLabels[i]}</div>
+                  <div className={`barMonth ${isCurrent ? "barMonthCurrent" : ""}`}>{monthLabels[i]}</div>
                 </div>
               );
             })}
           </div>
         </div>
+        <p className="chartLegend">
+          <span className="legendSwatch" aria-hidden="true" />今月
+        </p>
       </section>
-    </main>
+    </div>
   );
 }

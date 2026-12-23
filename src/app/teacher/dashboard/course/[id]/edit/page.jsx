@@ -1,16 +1,19 @@
 "use client";
 import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import Icon from "@/components/Icon";
+import CoursePaymentFields, { GradeToggle } from "@/components/CoursePaymentFields";
+import { computePlan, templateToForm, yen } from "@/lib/courseTemplate";
 import "./edit.css";
-
-const BLANK_TEMPLATE = { "01": "", "02": "", "03": "", "04": "", "05": "", "06": "", "07": "", "08": "", "09": "", "10": "", "11": "", "12": "" };
-const MONTH_LABELS = { "01": "January", "02": "February", "03": "March", "04": "April", "05": "May", "06": "June", "07": "July", "08": "August", "09": "September", "10": "October", "11": "November", "12": "December" };
 
 export default function EditCoursePage() {
   const { id } = useParams();
   const router = useRouter();
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [errors, setErrors] = useState({}); // { name: true, fee: true }
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -21,10 +24,16 @@ export default function EditCoursePage() {
         const list = await res.json();
         if (!list.length) { alert("Course not found"); router.push("/teacher/dashboard/course"); return; }
         const data = list[0];
-        data.monthlyTemplate = data.monthlyTemplate || BLANK_TEMPLATE;
-        data.permonth = data.pricePerMonth ? String(data.pricePerMonth) : "";
-        data.fee = data.fee || data.tuition || "";
-        setCourse(data);
+        const tuition = data.tuition || data.fee || 0;
+        // 保存されている月ごとの金額を、フォームの形（支払いのある月・月額・月ごとに変えた金額）に戻す
+        const form = templateToForm(data.monthlyTemplate, data.pricePerMonth, tuition);
+        setCourse({
+          ...data,
+          fee: tuition ? yen(tuition) : "",
+          permonth: form.permonth,
+          months: form.months,
+          overrides: form.overrides,
+        });
       } catch (err) {
         console.error("Error fetching course:", err);
       } finally {
@@ -33,32 +42,30 @@ export default function EditCoursePage() {
     })();
   }, [id, router]);
 
-  const handleUpdate = async () => {
-    const missing = [];
-    if (!course.name) missing.push("コース名");
-    if (!course.fee && !course.tuition) missing.push("学費");
-    if (!course.year) missing.push("学年");
-    if (missing.length > 0) {
-      alert(`以下の項目が入力されていません：\n・${missing.join("\n・")}`);
+  const handleUpdate = async (e) => {
+    e?.preventDefault?.();
+    const plan = computePlan(course);
+    const name = String(course.name || "").trim();
+    const nextErrors = { name: !name, fee: !plan.feeN };
+    setErrors(nextErrors);
+    if (nextErrors.name || nextErrors.fee) {
+      document.getElementById(nextErrors.name ? "edit-course-name" : "edit-course-fee")?.focus();
       return;
     }
+    setSaving(true);
     try {
-      const permonthStr = String(course.permonth || "").trim();
-      const pricePerMonth = permonthStr ? Number(permonthStr.replace(/[^0-9.-]+/g, "")) || null : null;
-      const cleaned = {};
-      for (const [m, v] of Object.entries(course.monthlyTemplate || {})) {
-        cleaned[m] = Number(String(v || "").replace(/[^0-9.-]+/g, "")) || 0;
-      }
       const res = await fetch("/api/admin/courses", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           code: course.code || id,
-          name: course.name,
+          name,
           year: course.year,
-          tuition: Number(String(course.fee || "0").replace(/[^0-9.-]+/g, "")) || 0,
-          pricePerMonth,
-          monthlyTemplate: cleaned,
+          tuition: plan.feeN,
+          pricePerMonth: plan.monthlyN || null,
+          // 支払いのある月の金額（キーは "01"〜"12"。外した月は保存しない。端数は最後の月）
+          monthlyTemplate: Object.keys(plan.template).length > 0 ? plan.template : null,
+          paymentAcademicYear: Number(course.paymentAcademicYear) || null,
         }),
       });
       if (!res.ok) throw new Error(await res.text());
@@ -66,6 +73,8 @@ export default function EditCoursePage() {
       router.push("/teacher/dashboard/course");
     } catch (err) {
       alert("更新に失敗しました: " + err.message);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -85,54 +94,84 @@ export default function EditCoursePage() {
     }
   };
 
-  if (loading) return <p>Loading...</p>;
-  if (!course) return <p>Course not found</p>;
+  if (loading) return <p className="ui-empty">読み込み中…</p>;
+  if (!course) return <p className="ui-empty">コースが見つかりません</p>;
+
+  const code = course.code || id;
 
   return (
-    <div className="edit-page-container">
-      <div className="edit-card">
-        <h2 className="edit-title">コース編集</h2>
-        <div className="edit-field">
-          <label>コース名</label>
-          <input type="text" value={course.name || ""} onChange={(e) => setCourse({ ...course, name: e.target.value })} />
-        </div>
-        <div className="edit-field">
-          <label>月額料金</label>
-          <div className="permonth-row">
-            <input type="text" value={course.permonth || ""} onChange={(e) => setCourse({ ...course, permonth: e.target.value })} />
-            <button type="button" onClick={() => {
-              const val = course.permonth || "";
-              setCourse((prev) => ({ ...prev, monthlyTemplate: Object.fromEntries(Object.keys(prev.monthlyTemplate || {}).map((k) => [k, val])) }));
-            }}>Apply to all months</button>
-          </div>
-        </div>
-        <div className="edit-field monthly-templates">
-          <div className="months-grid">
-            {Object.keys(course.monthlyTemplate || {}).sort((a, b) => Number(a) - Number(b)).map((m) => (
-              <div className="month-row" key={m}>
-                <label>{MONTH_LABELS[m] || m}</label>
-                <input type="text" value={course.monthlyTemplate[m] || ""} onChange={(e) => setCourse((prev) => ({ ...prev, monthlyTemplate: { ...prev.monthlyTemplate, [m]: e.target.value } }))} />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="edit-field">
-          <label>学年</label>
-          <select value={course.year || "1st Year"} onChange={(e) => setCourse({ ...course, year: e.target.value })}>
-            <option value="1st Year">1st Year</option>
-            <option value="2nd Year">2nd Year</option>
-            <option value="3rd Year">3rd Year</option>
-          </select>
-        </div>
-        <div className="edit-field">
-          <label>学費</label>
-          <input type="text" value={course.fee || course.tuition || ""} onChange={(e) => setCourse({ ...course, fee: e.target.value })} />
-        </div>
-        <div className="edit-actions">
-          <button className="save-btn" onClick={handleUpdate}>更新する</button>
-          <button className="delete-btn" onClick={handleDelete}>削除する</button>
-        </div>
+    <div className="ui-page edit-page-container">
+      <div>
+        <p className="ui-breadcrumb">
+          <Link href="/teacher/dashboard/course">コース</Link>
+          {" / "}
+          <Link href={`/teacher/dashboard/course/${code}`}>{course.name || code}</Link>
+          {" / "}編集
+        </p>
+        <h1 className="edit-title">コース編集</h1>
       </div>
+
+      <form className="ui-card edit-card" onSubmit={handleUpdate} noValidate>
+        <div className="ui-field">
+          <label className="ui-label" htmlFor="edit-course-name">
+            コース名<span className="ui-required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="edit-course-name"
+            className="ui-input"
+            type="text"
+            value={course.name || ""}
+            aria-invalid={errors.name ? "true" : "false"}
+            aria-describedby={errors.name ? "edit-course-name-error" : undefined}
+            onChange={(e) => {
+              setCourse({ ...course, name: e.target.value });
+              if (errors.name) setErrors({ ...errors, name: false });
+            }}
+          />
+          {errors.name && (
+            <p id="edit-course-name-error" className="ui-field-error" role="alert">コース名を入力してください</p>
+          )}
+        </div>
+
+        <GradeToggle value={course.year || "1st Year"} onChange={(year) => setCourse({ ...course, year })} />
+
+        {/* 学費・月額・支払いのある月（コース追加と共通の部品） */}
+        <CoursePaymentFields
+          idPrefix="edit-course"
+          fee={course.fee}
+          permonth={course.permonth}
+          months={course.months}
+          overrides={course.overrides}
+          feeError={!!errors.fee}
+          onChange={(patch) => {
+            setCourse((prev) => ({ ...prev, ...patch }));
+            if (errors.fee && "fee" in patch) setErrors((prev) => ({ ...prev, fee: false }));
+          }}
+        />
+
+        <div className="ui-field">
+          <label className="ui-label" htmlFor="edit-course-pay-year">支払学年</label>
+          <input
+            id="edit-course-pay-year"
+            className="ui-input"
+            type="number"
+            placeholder="2025"
+            value={course.paymentAcademicYear ?? ""}
+            onChange={(e) => setCourse({ ...course, paymentAcademicYear: Number(e.target.value) || null })}
+          />
+          <span className="ui-hint">支払いが始まる年度（例: 2025）</span>
+        </div>
+
+        <div className="edit-actions">
+          <button type="button" className="ui-btn ui-btn-danger" onClick={handleDelete}>
+            <Icon name="trash" size={18} />
+            削除する
+          </button>
+          <button type="submit" className="ui-btn" disabled={saving}>
+            {saving ? "更新中…" : "更新する"}
+          </button>
+        </div>
+      </form>
     </div>
   );
 }

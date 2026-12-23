@@ -2,13 +2,12 @@
 
 import React from "react";
 import { SessionProvider } from "next-auth/react";
-import Header from "@/components/Header";
+import AppShell from "@/components/AppShell";
 
 export default function Providers({ children }) {
   return (
     <SessionProvider>
-      <Header />
-      {children}
+      <AppShell>{children}</AppShell>
     </SessionProvider>
   );
 }

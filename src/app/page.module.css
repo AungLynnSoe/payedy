@@ -2,19 +2,22 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #FFFFFF;
-  font-family: "Inter", "Noto Sans JP", system-ui, sans-serif;
+  background: var(--bg-page);
+  font-family: var(--font-body);
 }
 
 .topbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   padding: 28px 40px;
 }
 
 .wordmark {
-  font-size: 20px;
-  font-weight: 800;
-  color: #0F172A;
-  letter-spacing: -0.02em;
+  font-family: var(--font-heading);
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--text);
 }
 
 .stage {
@@ -44,9 +47,19 @@
 }
 
 .figure {
-  color: #94A3B8;
+  color: var(--text-muted);
   width: clamp(36px, 4vw, 60px);
   height: auto;
+}
+
+/* 飾りの人物（新しい配色: 深緑・マリーゴールド・緑） */
+.figurePrimary { color: var(--primary); }
+.figureAccent  { color: var(--accent); }
+.figureGreen   { color: var(--success); }
+.figureDark    { color: var(--primary-dark); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cardArea { animation: none; }
 }
 
 @media (max-width: 900px) {

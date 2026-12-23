@@ -1,214 +1,116 @@
-.course-detail-page {
-  padding: 24px 20px;
-  max-width: 980px;
-  margin: 0 auto;
-  box-sizing: border-box;
-  font-family: "Inter", "Noto Sans JP", system-ui, sans-serif;
-}
+/* コースの学生一覧（CourseDetail.dc.html）
+   共通の見た目は globals.css の ui-* を使う。ここはこのページだけの指定で、
+   すべて .course-detail-page の下に閉じ込める（global CSS なので他ページへ漏らさない）。 */
 
-.course-header {
+.course-detail-page .course-detail-crumb {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.course-detail-page .course-detail-title { min-width: 0; }
+.course-detail-page .course-detail-title h1 { overflow-wrap: anywhere; }
+.course-detail-page .course-detail-meta {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ─── 絞り込み + 検索 ─── */
+.course-detail-page .course-detail-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
   gap: 12px;
+  padding: 20px 24px 12px;
 }
 
-.search-input {
-  padding: 9px 14px;
-  border: 1px solid #CBD5E1;
-  border-radius: 8px;
-  width: 260px;
-  font-size: 14px;
-  color: #0F172A;
-  background: #fff;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-.search-input:focus {
-  outline: none;
-  border-color: #2563EB;
-  box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
-}
-
-/* ─── Table ─── */
-.students-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: #fff;
-  border: 1px solid #E2E8F0;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgba(15,23,42,0.06);
-}
-
-.students-table th {
-  text-align: left;
-  padding: 11px 14px;
-  background: #F8FAFC;
-  border-bottom: 1px solid #E2E8F0;
-  font-size: 11px;
-  font-weight: 600;
-  color: #64748B;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.students-table td {
-  padding: 12px 14px;
-  border-bottom: 1px solid #F1F5F9;
-  font-size: 14px;
-  color: #0F172A;
-  vertical-align: middle;
-}
-
-.students-table tbody tr:last-child td { border-bottom: none; }
-.students-table tbody tr { transition: background 0.1s; }
-.students-table tbody tr:hover td { background: #F8FAFC; }
-
-/* ─── Student row ─── */
-.student-row { display: flex; gap: 10px; align-items: center; }
-
-.avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #2563EB;
-  color: #fff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 14px;
-  flex-shrink: 0;
-}
-
-.student-name { font-weight: 600; font-size: 14px; }
-.student-sub { font-size: 12px; color: #64748B; margin-top: 1px; }
-.student-email { display: none; }
-.name-meta {}
-
-/* ─── Progress bar ─── */
-.progress-bar-container {
-  background: #E2E8F0;
-  height: 6px;
-  border-radius: 999px;
-  overflow: hidden;
-  min-width: 80px;
-}
-.progress-bar {
-  background: #2563EB;
-  height: 100%;
-  transition: width 400ms ease;
-}
-
-/* ─── Status badge ─── */
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-}
-.status-icon {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-}
-
-.status-badge.success, .status-badge.badge-success  { background: #ECFDF5; color: #065F46; }
-.status-badge.success .status-icon, .status-badge.badge-success .status-icon { background: #A7F3D0; color: #065F46; }
-
-.status-badge.partial, .status-badge.badge-partial  { background: #FFFBEB; color: #92400E; }
-.status-badge.partial .status-icon, .status-badge.badge-partial .status-icon { background: #FDE68A; color: #92400E; }
-
-.status-badge.overdue, .status-badge.badge-overdue  { background: #FEF2F2; color: #991B1B; }
-.status-badge.overdue .status-icon, .status-badge.badge-overdue .status-icon { background: #FECACA; color: #991B1B; }
-
-.status-badge.unset, .status-badge.badge-unset      { background: #F1F5F9; color: #475569; }
-.status-badge.unset .status-icon, .status-badge.badge-unset .status-icon { background: #CBD5E1; color: #475569; }
-
-/* ─── Buttons ─── */
-.view-btn {
-  background: #EFF6FF;
-  color: #2563EB;
-  border: 1px solid #BFDBFE;
-  padding: 6px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 600;
-  transition: background 0.12s;
-  text-decoration: none;
+.course-detail-page .course-detail-count {
   display: inline-block;
-}
-.view-btn:hover { background: #DBEAFE; }
-
-.delete-btn {
-  background: #fff;
-  color: #EF4444;
-  border: 1px solid #FECACA;
-  padding: 6px 10px;
-  border-radius: 6px;
+  margin-left: 8px;
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-subtle);
+  color: var(--text-sub);
   font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
-  transition: background 0.12s;
+  font-variant-numeric: tabular-nums;
 }
-.delete-btn:hover { background: #FEF2F2; }
+.course-detail-page .ui-seg-btn[aria-selected="true"] .course-detail-count {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
 
-/* ─── Responsive: stacked cards ─── */
+.course-detail-page .course-detail-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+  color: var(--text-sub);
+}
+.course-detail-page .course-detail-search:focus-within {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+.course-detail-page .course-detail-search input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 240px;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.course-detail-page .course-detail-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ─── 表 ─── */
+.course-detail-page .course-detail-table { min-width: 720px; }
+.course-detail-page .course-detail-name {
+  font-weight: 600;
+  color: var(--text);
+}
+.course-detail-page .course-detail-name:hover { color: var(--primary); }
+.course-detail-page .course-detail-email {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.course-detail-page .course-detail-progress-col { width: 240px; }
+.course-detail-page .course-detail-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.course-detail-page .course-detail-progress .ui-progress { flex: 1; min-width: 80px; }
+.course-detail-page .course-detail-pct {
+  width: 48px;
+  text-align: right;
+  font-size: 12px;
+  color: var(--text-sub);
+  font-variant-numeric: tabular-nums;
+}
+
+.course-detail-page .ui-table-actions { align-items: center; flex-wrap: nowrap; }
+.course-detail-page .course-detail-del { width: 36px; height: 36px; border-radius: 10px; }
+
+/* ─── レスポンシブ ─── */
 @media (max-width: 640px) {
-  .course-detail-page { padding: 16px 14px; overflow-x: hidden; }
-  .course-header { flex-direction: column; align-items: stretch; gap: 10px; }
-  .search-input { width: 100%; box-sizing: border-box; }
-
-  .students-table { display: block; border: none; box-shadow: none; width: 100%; }
-  .students-table thead { display: none; }
-  .students-table tbody, .students-table tr { display: block; width: 100%; }
-  .students-table tr {
-    border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 14px;
-    margin-bottom: 10px;
-    background: #fff;
-    box-shadow: 0 1px 3px rgba(15,23,42,0.05);
-    box-sizing: border-box;
-  }
-  .students-table td {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 2px 10px;
-    padding: 6px 0;
-    border: none;
-    text-align: right;
-    overflow-wrap: anywhere;
-    word-break: break-word;
-  }
-  .students-table tr td::before {
-    content: attr(data-label);
-    font-weight: 600;
-    color: #64748B;
-    font-size: 12px;
-    min-width: 70px;
-    flex-shrink: 0;
-    text-align: left;
-  }
-  .students-table td[data-label="メール"] { display: none; }
-  .students-table td.actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    padding-top: 10px;
-  }
-  .student-email { display: block; font-size: 12px; color: #64748B; margin-top: 2px; }
-  .avatar { width: 44px; height: 44px; font-size: 16px; }
-  .progress-bar-container { width: 100%; }
+  .course-detail-page .course-detail-toolbar { padding: 16px 20px 8px; }
+  .course-detail-page .course-detail-search { width: 100%; }
+  .course-detail-page .course-detail-search input { width: 100%; min-width: 0; }
 }

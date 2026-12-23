@@ -9,13 +9,15 @@ export default function ProgressDonut({ paid = 0, total = 0, size = 160 }) {
     { name: "paid", value: Number(paid) },
     { name: "remaining", value: Number(remaining) },
   ];
-  const COLORS = ["#10b981", "#e6eef8"];
+  // SVG の fill は var() を解決しないので、トークンの値をそのまま書く（--primary / --bg-subtle）
+  const COLORS = ["#0F5E59", "#ECEDE8"];
 
   return (
     <div
       style={{
         width: size,
         height: size,
+        position: "relative",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
@@ -50,8 +52,8 @@ export default function ProgressDonut({ paid = 0, total = 0, size = 160 }) {
           pointerEvents: "none",
         }}
       >
-        <div style={{ fontSize: 18, fontWeight: 700 }}>{percent}%</div>
-        <div style={{ fontSize: 12, color: "#6b7280" }}>支払い</div>
+        <div style={{ fontSize: 18, fontWeight: 700, color: "var(--text)", fontVariantNumeric: "tabular-nums" }}>{percent}%</div>
+        <div style={{ fontSize: 12, color: "var(--text-muted)" }}>支払い</div>
       </div>
     </div>
   );

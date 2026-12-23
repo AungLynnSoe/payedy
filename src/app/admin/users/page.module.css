@@ -1,0 +1,50 @@
+/* ユーザー管理（Users.dc.html） */
+
+.table { min-width: 820px; }
+.right { text-align: right; }
+
+.user { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.userText { min-width: 0; }
+.userName { margin: 0; font-weight: 600; }
+.userSub { margin: 2px 0 0; font-size: 12px; color: var(--text-muted); }
+
+/* アバター: ロール別の色 */
+.avatar[data-role="teacher"] { background: var(--warning-light); color: #6B4600; }
+.avatar[data-role="admin"]   { background: var(--text); color: #fff; }
+
+/* ロールの表示（ステータスではないので data-status は使わない） */
+.role { background: var(--primary-light); color: var(--primary); }
+.role[data-role="teacher"] { background: var(--warning-light); color: #6B4600; }
+.role[data-role="admin"]   { background: var(--text); color: #fff; }
+
+.courseSelect {
+  width: auto; min-width: 180px; max-width: 280px;
+  min-height: 38px; padding: 0 10px; border-radius: 10px;
+}
+/* コース未設定の学生 */
+.courseSelect[data-missing="true"] { border-color: var(--warning-dot); }
+
+/* ロールを選ぶ欄（権限マスタのロール） */
+.roleSelect {
+  width: auto; min-width: 200px; max-width: 280px;
+  min-height: 38px; padding: 0 10px; border-radius: 10px;
+}
+.roleSelect[data-role="admin"] { border-color: var(--text); font-weight: 600; }
+
+.help { margin: 4px 0 0; font-size: 13px; }
+
+/* メールで追加 */
+.addForm {
+  display: grid; grid-template-columns: minmax(220px, 1fr) minmax(160px, 220px) auto;
+  gap: 12px; align-items: end;
+}
+.staffList { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; }
+.staffRow {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 12px 0; border-top: 1px solid var(--divider);
+}
+.staffEmail { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; font-weight: 500; }
+
+@media (max-width: 640px) {
+  .addForm { grid-template-columns: 1fr; }
+}

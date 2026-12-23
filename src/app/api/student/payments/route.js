@@ -1,6 +1,10 @@
+import { requirePermission, requireUser, requireStudentAccess, getAuthUser, canAccessStudent, unauthorized, forbidden } from "@/lib/apiAuth";
+import { hasPermission } from "@/lib/permissions";
 import { getPaidForStudent, setPaidForStudent } from "@/data/payments";
 
 export async function GET(req) {
+  const auth = await requirePermission("students.manage");
+  if (auth.error) return auth.error;
   try {
     const url = new URL(req.url);
     const studentId = url.searchParams.get("studentId");
@@ -13,6 +17,8 @@ export async function GET(req) {
 }
 
 export async function POST(req) {
+  const auth = await requirePermission("students.manage");
+  if (auth.error) return auth.error;
   try {
     const body = await req.json();
     const { studentId, paid } = body;

@@ -1,365 +1,257 @@
-/* ==== Layout ==== */
-.container {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: 28px 20px 48px;
-  background: #F8FAFC;
-  min-height: 100vh;
-  font-family: "Inter", "Noto Sans JP", system-ui, sans-serif;
-  box-sizing: border-box;
+/* 学生の詳細（StudentDetail.dc.html）
+   共通の見た目は globals.css の ui-* を使い、ここにはこの画面だけのものを書く */
+
+/* ─── サインインしていないとき ─── */
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
 }
 
-/* ==== Tabs ==== */
-.tabs {
+/* ─── パンくず ─── */
+.breadcrumb {
   display: flex;
-  gap: 6px;
-  margin-bottom: 22px;
   flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
 }
 
-.tab {
-  padding: 9px 18px;
-  background: #fff;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 13px;
-  color: #475569;
-  transition: background 0.12s, color 0.12s;
-}
-.tab:hover { background: #F1F5F9; }
-
-.active {
-  background: #2563EB !important;
-  color: #fff !important;
-  border-color: #2563EB !important;
-}
-
-/* ==== Card ==== */
-.card {
-  background: #fff;
-  border-radius: 14px;
-  padding: 24px;
-  border: 1px solid #E2E8F0;
-  box-shadow: 0 1px 3px rgba(15,23,42,0.06);
-  margin-bottom: 20px;
-}
-
-/* ==== Title ==== */
-.title {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 18px;
-  color: #0F172A;
-  letter-spacing: -0.02em;
-}
-
-/* ==== Profile info box ==== */
-.infoBox {
+/* ─── 学生のカード ─── */
+.profileCard {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 18px;
+  gap: 20px;
 }
 
-.profile-photo {
-  width: 80px;
-  height: 80px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #3B82F6 0%, #2563EB 100%);
+.avatarCircle {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 24px;
   font-weight: 700;
+}
+
+.profileInfo {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.profileName {
+  margin: 0;
+  font-family: var(--font-heading);
   font-size: 26px;
-  box-shadow: 0 4px 16px rgba(37,99,235,0.25);
-  flex-shrink: 0;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
-.profile-meta {
+.profileMeta {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--text-sub);
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.profile-name {
-  font-size: 18px;
-  font-weight: 800;
-  color: #0F172A;
-  letter-spacing: -0.02em;
-}
-
-.profile-sub {
-  color: #64748B;
-  font-size: 13px;
-}
-
-/* ==== Progress ==== */
-.progress-row {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 10px;
-  font-size: 13px;
-  color: #64748B;
-}
-
-.progress-wrap {
-  height: 8px;
-  width: 100%;
-  background: #E2E8F0;
-  border-radius: 999px;
-  overflow: hidden;
-  margin: 8px 0 14px;
-}
-
-.progress-bar {
-  height: 100%;
-  background: linear-gradient(90deg, #60A5FA, #2563EB);
-  border-radius: 999px;
-  transition: width 400ms ease;
-}
-
-/* ==== Stats ==== */
-.stats {
-  display: flex;
-  gap: 14px;
-  margin: 20px 0;
   flex-wrap: wrap;
+  column-gap: 0;
+  row-gap: 2px;
 }
 
-.stat {
-  flex: 1;
-  min-width: 160px;
-  background: #F8FAFC;
-  border-radius: 10px;
-  padding: 16px;
-  border: 1px solid #E2E8F0;
+.profileMeta > span { overflow-wrap: anywhere; }
+.profileMeta > span + span::before {
+  content: "·";
+  margin: 0 6px;
+  color: var(--text-muted);
 }
 
-.stat-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: #64748B;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 6px;
-}
-
-.stat-value {
-  font-size: 20px;
-  font-weight: 700;
-  color: #0F172A;
-  letter-spacing: -0.02em;
-}
-
-.paid  { color: #059669; }
-.remain { color: #DC2626; }
-
-/* ==== Payment header ==== */
-.payment-header {
+.profileActions {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  background: #F8FAFC;
-  padding: 14px 16px;
-  border-radius: 10px;
-  border: 1px solid #E2E8F0;
-  gap: 12px;
-}
-
-.course-name {
-  font-size: 15px;
-  font-weight: 700;
-  color: #0F172A;
-  line-height: 1.4;
-}
-
-/* ==== Payment table ==== */
-.tableWrap {
-  overflow-x: auto;
-  margin-top: 16px;
-}
-
-.paymentTable {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.paymentTable th {
-  text-align: left;
-  padding: 10px 10px;
-  background: #F8FAFC;
-  border-bottom: 1px solid #E2E8F0;
-  font-size: 11px;
-  font-weight: 600;
-  color: #64748B;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.paymentTable td {
-  padding: 11px 10px;
-  border-bottom: 1px solid #F1F5F9;
-  font-size: 14px;
-  color: #0F172A;
-  vertical-align: middle;
-}
-
-.paymentTable tbody tr:last-child td { border-bottom: none; }
-.paymentTable tbody tr:hover td { background: #F8FAFC; }
-
-/* Status badge */
-.status {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-}
-
-.status.paid  { background: #ECFDF5; color: #065F46; }
-.status.unpaid { background: #FEF3C7; color: #92400E; }
-
-/* ==== Buttons ==== */
-.primaryBtn {
-  background: #2563EB;
-  color: #fff;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 14px;
-  transition: background 0.15s;
-  box-shadow: 0 1px 3px rgba(37,99,235,0.3);
-}
-.primaryBtn:hover { background: #1D4ED8; }
-
-.secondaryBtn {
-  background: #F1F5F9;
-  color: #475569;
-  border: 1px solid #E2E8F0;
-  padding: 10px 20px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 14px;
-  transition: background 0.12s;
-}
-.secondaryBtn:hover { background: #E2E8F0; }
-
-.paymentAction {
-  display: flex;
-  align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
-.statusBadge {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
+/* ─── 3つのカード ─── */
+.statValue {
+  font-size: 26px;
 }
-.badgePending  { background: #FEF9C3; color: #92400E; }
-.badgeApproved { background: #DCFCE7; color: #166534; }
-.badgeRejected { background: #FEE2E2; color: #991B1B; }
 
-.rejectReason { font-size: 11px; color: #991B1B; margin-top: 2px; }
-
-.approveBtn {
-  background: #DCFCE7; color: #166534;
-  border: 1px solid #BBF7D0;
-  padding: 5px 10px; border-radius: 6px;
-  font-size: 12px; font-weight: 600; cursor: pointer;
-  transition: background 0.12s; white-space: nowrap;
+.paid {
+  color: var(--success);
 }
-.approveBtn:hover { background: #BBF7D0; }
 
-.rejectBtn {
-  background: #FEF2F2; color: #991B1B;
-  border: 1px solid #FECACA;
-  padding: 5px 10px; border-radius: 6px;
-  font-size: 12px; font-weight: 600; cursor: pointer;
-  transition: background 0.12s; white-space: nowrap;
+.strongProgress {
+  height: 6px;
+  margin-top: 12px;
 }
-.rejectBtn:hover { background: #FEE2E2; }
 
-.deleteBtn {
-  background: #FEF2F2;
-  color: #DC2626;
-  border: 1px solid #FECACA;
-  padding: 6px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 12px;
-  white-space: nowrap;
-  transition: background 0.12s;
+/* ─── 割引 ─── */
+.discountCard {
+  scroll-margin-top: 24px;
 }
-.deleteBtn:hover { background: #FEE2E2; }
 
-.revertBtn {
-  background: #FFF7ED;
-  color: #C2410C;
-  border: 1px solid #FED7AA;
-  padding: 6px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 12px;
-  white-space: nowrap;
-  transition: background 0.12s;
-}
-.revertBtn:hover { background: #FFEDD5; }
-
-/* ==== Modal ==== */
-.modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(15,23,42,0.5);
+.discountList {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+}
+
+.discountItem {
+  display: flex;
   align-items: center;
-  z-index: 60;
-  padding: 20px;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--divider);
+  font-size: 14px;
 }
 
-.modalContent {
-  background: #fff;
-  padding: 24px;
-  border-radius: 14px;
-  width: 480px;
-  max-width: 95%;
-  box-shadow: 0 20px 50px rgba(15,23,42,0.2);
+.discountItem:first-child { padding-top: 0; }
+
+.discountReason {
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-/* ==== Upload section ==== */
-.uploadSection {
-  background: #fff;
-  padding: 32px;
-  border-radius: 14px;
-  border: 1px solid #E2E8F0;
-  box-shadow: 0 1px 3px rgba(15,23,42,0.06);
-  margin: 0 auto;
-  width: 100%;
-  max-width: 540px;
-  box-sizing: border-box;
+.discountAmt {
+  font-weight: 600;
+  color: var(--error);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.uploadTitle {
-  font-size: 18px;
-  font-weight: 700;
-  color: #0F172A;
-  margin-bottom: 4px;
+.discountForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.discountReasonField { flex: 2 1 220px; }
+.discountAmountField { flex: 1 1 140px; }
+
+/* ─── 支払い履歴の表 ─── */
+.paymentTable {
+  min-width: 720px;
+}
+
+.thRight { text-align: right !important; }
+
+.dateCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.3;
+}
+
+.dateText {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.timeText {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.methodCell {
+  color: var(--text-sub);
+}
+
+.rejectReason {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--error);
+  max-width: 220px;
+  overflow-wrap: anywhere;
+}
+
+.thumbBtn {
+  display: inline-flex;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-page);
+  cursor: zoom-in;
+  overflow: hidden;
+}
+
+.thumbBtn:hover { border-color: var(--primary); }
+
+/* ReceiptList の .thumb（80px, !important）を表の中だけ小さくする */
+.thumbBtn .thumb {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 0;
+}
+
+.noImg {
+  color: var(--text-muted);
+}
+
+/* 拡大表示の ✕ ボタン（44px） */
+.lightboxClose {
+  width: 44px !important;
+  height: 44px !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  top: 8px !important;
+  right: 8px !important;
+  border-radius: var(--radius) !important;
+  border-color: var(--border) !important;
+  background: var(--bg-card) !important;
+  color: var(--text-sub) !important;
+}
+
+.lightboxClose:hover {
+  background: var(--bg-subtle) !important;
+  color: var(--text) !important;
+  border-color: var(--border-strong) !important;
+}
+
+/* ─── 毎月の支払い（PaymentSchedule） ─── */
+.scheduleCard {
+  min-width: 0;
+}
+
+/* ─── アップロード ─── */
+.uploadCard {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 640px;
+}
+
+.uploadHead {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 
 .uploadSubtitle {
+  margin: 0;
   font-size: 13px;
-  color: #64748B;
-  margin-bottom: 24px;
+  color: var(--text-muted);
+}
+
+.uploadForm {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fileInput {
+  display: none;
 }
 
 .uploadFileLabel {
@@ -373,17 +265,39 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 32px 20px;
-  border: 2px dashed #CBD5E1;
-  border-radius: 12px;
-  background: #F8FAFC;
-  transition: border-color 0.15s, background 0.15s;
+  min-height: 160px;
+  padding: 24px 16px;
+  border: 2px dashed var(--primary);
+  border-radius: var(--radius-md);
+  background: var(--primary-light);
+  text-align: center;
+  transition: background-color .15s ease;
 }
-.uploadDropArea:hover { border-color: #2563EB; background: #EFF6FF; }
 
-.uploadDropIcon { font-size: 32px; }
-.uploadDropText { font-size: 14px; font-weight: 600; color: #334155; }
-.uploadDropHint { font-size: 12px; color: #94A3B8; }
+.uploadFileLabel:hover .uploadDropArea { background: var(--bg-card); }
+
+.uploadDropIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--bg-card);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.uploadDropText {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.uploadDropHint {
+  font-size: 12px;
+  color: var(--text-muted);
+}
 
 .uploadPreview {
   display: flex;
@@ -391,409 +305,111 @@
   align-items: center;
   gap: 8px;
   padding: 16px;
-  border: 2px solid #2563EB;
-  border-radius: 12px;
-  background: #EFF6FF;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  text-align: center;
 }
 
 .uploadPreviewImg {
   max-width: 100%;
-  max-height: 200px;
-  border-radius: 8px;
+  max-height: 260px;
+  border-radius: var(--radius-sm);
   object-fit: contain;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 
 .uploadPreviewName {
   font-size: 13px;
-  color: #334155;
   font-weight: 600;
-  text-align: center;
-  word-break: break-all;
+  color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .uploadPreviewChange {
   font-size: 12px;
-  color: #2563EB;
+  color: var(--primary);
+  font-weight: 600;
 }
 
-.uploadForm {
+/* ─── プロフィール ─── */
+.profilePage {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  max-width: 640px;
 }
 
-.uploadField {
-  text-align: left;
-  width: 100%;
-}
-
-.uploadLabel {
-  font-weight: 600;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  margin-bottom: 8px;
-  display: block;
-  color: #475569;
-}
-
-.uploadInput {
-  padding: 10px 13px;
-  border-radius: 8px;
-  border: 1px solid #CBD5E1;
-  width: 100%;
-  background: #fff;
-  font-size: 14px;
-  color: #0F172A;
-  box-sizing: border-box;
-  transition: border-color 0.15s, box-shadow 0.15s;
-}
-.uploadInput::placeholder { color: #94A3B8; }
-.uploadInput:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-
-.uploadFileInput {
-  padding: 12px 14px;
-  border-radius: 8px;
-  border: 1.5px dashed #CBD5E1;
-  width: 100%;
-  background: #F8FAFC;
-  box-sizing: border-box;
-  font-size: 14px;
-  color: #64748B;
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
-}
-.uploadFileInput:hover { border-color: #2563EB; background: #EFF6FF; }
-.uploadFileInput:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-
-.uploadBtnWrap {
+.profilePageHead {
   display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.profilePageAvatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  flex: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
   justify-content: center;
-  margin-top: 4px;
-}
-
-.uploadBtn {
-  padding: 12px 32px;
-  width: 100%;
-  max-width: 280px;
-  background: #2563EB;
-  color: #fff;
+  background: var(--primary-light);
+  color: var(--primary);
+  font-size: 24px;
   font-weight: 700;
-  border-radius: 10px;
-  border: none;
-  cursor: pointer;
-  text-align: center;
-  font-size: 15px;
-  box-shadow: 0 2px 8px rgba(37,99,235,0.3);
-  transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
-}
-.uploadBtn:hover { background: #1D4ED8; box-shadow: 0 4px 14px rgba(37,99,235,0.4); transform: translateY(-1px); }
-.uploadBtn:active { transform: translateY(0); }
-.uploadBtn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; background: #94A3B8; box-shadow: none; }
-
-.uploadProgress {
-  text-align: center;
-  padding: 10px 14px;
-  background: #EFF6FF;
-  border-radius: 8px;
-  color: #2563EB;
-  font-size: 14px;
-  font-weight: 600;
-  margin-top: 4px;
 }
 
-/* ==== Admin / Discount box ==== */
-.adminBox {
-  font-size: 13px;
-  color: #374151;
+.profilePageImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profilePageName {
+  margin: 0;
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.profileList {
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  background: #FEFCE8;
-  padding: 14px 16px;
-  border-radius: 10px;
-  border: 1px solid #FEF08A;
 }
 
-.discountSection {
-  margin-top: 12px;
-  margin-bottom: 12px;
-}
-
-.discountRow {
+.profileRow {
   display: flex;
-  gap: 8px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.discountInput {
-  padding: 8px 10px;
-  border-radius: 7px;
-  border: 1px solid #E2E8F0;
-  font-size: 14px;
-  color: #0F172A;
-  flex: 1;
-  min-width: 120px;
-  transition: border-color 0.15s;
-}
-.discountInput:focus { outline: none; border-color: #2563EB; }
-
-.discountAmount {
-  padding: 8px 10px;
-  border-radius: 7px;
-  border: 1px solid #E2E8F0;
-  width: 110px;
-  font-size: 14px;
-  color: #0F172A;
-  transition: border-color 0.15s;
-}
-.discountAmount:focus { outline: none; border-color: #2563EB; }
-
-.discountSave {
-  padding: 9px 14px;
-  background: #2563EB;
-  color: #fff;
-  border: none;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.15s;
-}
-.discountSave:hover { background: #1D4ED8; }
-
-.discountListBox {
-  margin-top: 10px;
-  background: #fff;
-  border-radius: 8px;
-  border: 1px solid #E2E8F0;
-  padding: 10px 12px;
-}
-
-.discountItem {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  padding: 8px 4px;
-  border-bottom: 1px solid #F1F5F9;
-  gap: 8px;
-}
-.discountItem:last-child { border-bottom: none; }
-
-.discountItemLeft {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  min-width: 0;
-  flex: 1;
-}
-
-.discountReasonBlock { min-width: 0; flex: 1; }
-.discountReasonTitle { font-weight: 700; font-size: 13px; color: #0F172A; }
-.discountMeta { font-size: 12px; color: #6B7280; margin-top: 2px; }
-.discountAmountValue { font-weight: 700; font-size: 14px; color: #0F172A; white-space: nowrap; }
-
-.discountItemActions {
-  display: flex;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-/* ==== Edit modal ==== */
-.editModalOverlay {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(15,23,42,0.5);
-  z-index: 60;
-  padding: 20px;
-}
-
-.editModalContent {
-  width: 520px;
-  max-width: 95%;
-  background: #fff;
-  border-radius: 14px;
-  padding: 24px;
-  box-shadow: 0 20px 50px rgba(15,23,42,0.2);
-}
-
-.editInputText {
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #CBD5E1;
-  width: 100%;
-  box-sizing: border-box;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--divider);
   font-size: 14px;
-  color: #0F172A;
-  transition: border-color 0.15s;
-}
-.editInputText:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 2px rgba(37,99,235,0.1); }
-
-.editInputNumber {
-  padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #CBD5E1;
-  width: 200px;
-  font-size: 14px;
-  color: #0F172A;
-  transition: border-color 0.15s;
-}
-.editInputNumber:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 2px rgba(37,99,235,0.1); }
-
-.editActions {
-  display: flex;
-  gap: 8px;
-  justify-content: flex-end;
-  margin-top: 16px;
 }
 
-/* ==== Overview wrap ==== */
-.overviewWrap { display: flex; flex-direction: column; gap: 16px; }
+.profileRow:last-child { border-bottom: none; }
 
-/* ==== Profile header (overview) ==== */
-.profileHeader { display: flex; align-items: center; gap: 16px; }
-.avatarCircle {
-  width: 56px; height: 56px; border-radius: 50%;
-  background: linear-gradient(135deg, #3B82F6, #2563EB);
-  color: #fff; font-size: 22px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-  flex-shrink: 0; box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+.profileRow dt {
+  color: var(--text-muted);
+  flex: none;
 }
-.profileHeaderInfo { display: flex; flex-direction: column; gap: 4px; }
-.profileHeaderName { font-size: 18px; font-weight: 700; color: #0F172A; }
-.profileHeaderMeta { font-size: 13px; color: #64748B; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-.dot { color: #CBD5E1; }
 
-/* ==== Section title ==== */
-.sectionTitle { font-size: 15px; font-weight: 700; color: #0F172A; margin-bottom: 14px; }
-
-/* ==== Payment table tweaks ==== */
-.paymentTable thead th {
-  background: #F8FAFC; color: #64748B; font-size: 11px;
-  font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;
-  padding: 10px 12px; border-bottom: 1px solid #E2E8F0; text-align: left;
-}
-.dateCell { display: flex; flex-direction: column; gap: 2px; }
-.timeText { font-size: 11px; color: #94A3B8; }
-.amountCell { font-weight: 600; color: #0F172A; }
-.noImg { font-size: 12px; color: #94A3B8; }
-.emptyMsg { color: #94A3B8; font-size: 14px; text-align: center; padding: 24px 0; }
-
-/* ==== Discount panel ==== */
-.discountListBox { background: #F8FAFC; border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; display: flex; flex-direction: column; gap: 8px; }
-.discountItem { display: flex; justify-content: space-between; align-items: center; }
-.discountReason { font-size: 13px; color: #334155; }
-.discountAmt { font-size: 13px; font-weight: 600; color: #DC2626; }
-.discountForm { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.migrateBtn {
-  background: #F1F5F9; color: #475569; border: 1px solid #E2E8F0;
-  padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 600;
-  cursor: pointer; transition: background 0.12s;
-}
-.migrateBtn:hover { background: #E2E8F0; }
-.migrateBtn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* ==== Profile page tab ==== */
-.profilePageWrap { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px 0; }
-.profilePageAvatar {
-  width: 80px; height: 80px; border-radius: 50%;
-  background: linear-gradient(135deg, #3B82F6, #2563EB);
-  color: #fff; font-size: 32px; font-weight: 700;
-  display: flex; align-items: center; justify-content: center;
-  box-shadow: 0 4px 16px rgba(37,99,235,0.25); overflow: hidden;
-}
-.profilePageImg { width: 100%; height: 100%; object-fit: cover; }
-.profilePageName { font-size: 20px; font-weight: 700; color: #0F172A; }
-.profileGrid { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 0; margin-top: 8px; border: 1px solid #E2E8F0; border-radius: 10px; overflow: hidden; }
-.profileGridItem { display: flex; padding: 13px 16px; border-bottom: 1px solid #F1F5F9; background: #fff; }
-.profileGridItem:last-child { border-bottom: none; }
-.profileGridLabel { width: 120px; flex-shrink: 0; font-size: 12px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; display: flex; align-items: center; }
-.profileGridValue { font-size: 14px; color: #0F172A; font-weight: 500; word-break: break-all; }
-
-/* ==== Helpers ==== */
-.discount-form {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-}
-.discount-form input { padding: 8px 10px; border-radius: 8px; border: 1px solid #E2E8F0; font-size: 14px; }
-
-.discount-save-btn {
-  padding: 8px 14px;
-  background: #2563EB;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
+.profileRow dd {
+  margin: 0;
+  color: var(--text);
   font-weight: 600;
-  cursor: pointer;
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.rowFlexCenterGap12 { display: flex; align-items: center; gap: 12px; }
-.blockMb8 { display: block; margin-bottom: 8px; }
-.courseNameSpan { display: inline-block; margin-left: 8px; font-weight: 600; font-size: 13px; color: #0F172A; }
-.flexRowMb12CenterGap12 { display: flex; margin-bottom: 12px; align-items: center; gap: 12px; }
-.flex1 { flex: 1; }
-
-/* ==== Responsive ==== */
-@media (max-width: 768px) {
-  .uploadSection { padding: 22px 18px; }
-}
-
+/* ─── 狭い画面 ─── */
 @media (max-width: 640px) {
-  .container { padding: 16px 14px 32px; }
-  .card { padding: 16px; border-radius: 12px; }
-  .title { font-size: 17px; }
-  .tabs { gap: 6px; }
-  .tab { padding: 8px 12px; font-size: 12px; flex: 1; text-align: center; }
-  .progress-wrap { height: 6px; margin: 6px 0 10px; }
-  .stats { flex-direction: column; gap: 10px; }
-  .stat { min-width: 0; }
-  .stat-value { font-size: 18px; }
-
-  .infoBox { flex-direction: column; align-items: center; gap: 14px; }
-  .profile-photo { width: 100%; height: 150px; border-radius: 12px; font-size: 32px; }
-  .profile-meta { width: 100%; text-align: left; }
-  .profile-name { font-size: 19px; }
-
-  .payment-header { flex-direction: column; gap: 10px; text-align: left; }
-  .discount-form { flex-direction: column; width: 100%; }
-  .discount-form input, .discount-save-btn { width: 100%; }
-
-  .primaryBtn, .secondaryBtn, .uploadBtn {
-    width: 100%; max-width: none; padding: 13px 16px; border-radius: 10px;
-  }
-
-  .uploadSection { padding: 20px 16px; border-radius: 12px; margin: 16px auto; }
-  .uploadInput, .uploadFileInput { font-size: 15px; padding: 12px 14px; }
-  .uploadBtn { max-width: none; }
-
-  .discountRow { flex-direction: column; align-items: stretch; }
-  .discountInput, .discountAmount, .discountSave { width: 100%; box-sizing: border-box; }
-  .discountItem { flex-direction: column; align-items: flex-start; gap: 8px; }
-  .discountItemLeft { width: 100%; justify-content: space-between; }
-  .discountItemActions { width: 100%; justify-content: flex-end; }
-
-  .editModalContent { padding: 18px; }
-  .editInputNumber { width: 100%; }
-  .editActions { flex-wrap: wrap; }
-
-  .courseNameSpan { font-size: 14px; }
-
-  /* ==== Payment table: keep column layout, scroll to reveal actions ==== */
-  .tableWrap {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    border: 1px solid #E2E8F0;
-    border-radius: 12px;
-  }
-  .paymentTable { min-width: 560px; }
-  .paymentTable th, .paymentTable td { padding: 9px 8px; font-size: 13px; }
-  .paymentAction { flex-wrap: nowrap; }
+  .profileCard { gap: 16px; }
+  .profileName { font-size: 22px; }
+  .profileActions { width: 100%; }
+  .profileActions > * { flex: 1 1 auto; }
+  .discountForm > button { width: 100%; }
+  .profileRow { flex-direction: column; gap: 2px; }
+  .profileRow dd { text-align: left; }
 }

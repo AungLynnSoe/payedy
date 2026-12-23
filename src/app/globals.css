@@ -1,0 +1,448 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ─── Design Tokens ─── */
+:root {
+  /* メイン（深緑） */
+  --primary: #0F5E59;
+  --primary-dark: #0A4642;      /* hover・リンクの hover */
+  --primary-light: #E2EFEC;     /* 薄い面（選択中の月ボタン、チップの背景など） */
+  --primary-ring: rgba(15, 94, 89, 0.22);
+  --on-primary: #FFFFFF;        /* primary の上の文字 */
+  --on-primary-sub: rgba(255, 255, 255, 0.82);
+
+  /* 差し色（マリーゴールド） ※文字色には使わない。面・アイコン・バー専用 */
+  --accent: #F2B33D;
+  --on-accent: #1B2421;
+
+  /* サイドバー（先生側） */
+  --sidebar: #16211E;
+  --sidebar-active: #24332F;
+  --sidebar-line: #2C3B37;
+  --sidebar-text: #C9D2CE;
+  --sidebar-muted: #A9B5B0;
+  --sidebar-strong: #FFFFFF;
+
+  /* 背景・面 */
+  --bg-page: #F3F4EF;
+  --bg-card: #FFFFFF;
+  --bg-subtle: #ECEDE8;         /* バーの土台、区切り線、未払いチップ */
+
+  /* 文字（どれも白と --bg-page の上で 4.5:1 以上） */
+  --text: #1B2421;
+  --text-sub: #4E5A55;
+  --text-muted: #5F6A65;
+
+  /* 枠線 */
+  --border: #DCDED6;
+  --border-strong: #C9CDC2;
+  --divider: #ECEDE8;
+
+  /* 状態 */
+  --success: #1E6B34;   --success-light: #DDEFE2;
+  --warning: #7A4F00;   --warning-light: #FCEFCF;   --warning-dot: #D99A1E;
+  --error:   #A8322A;   --error-light:   #FBE3E0;   --error-border: #E8B9B3;
+
+  /* 角丸 */
+  --radius-sm: 8px;
+  --radius: 12px;       /* ボタン・入力欄 */
+  --radius-md: 16px;
+  --radius-card: 18px;  /* カード */
+  --radius-lg: 20px;    /* 学生の残額カードなど大きいカード */
+  --radius-pill: 999px; /* チップ・切り替えボタン */
+
+  /* 影（カードには影を付けず、背景色の差で分ける） */
+  --shadow-sm: none;
+  --shadow: none;
+  --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.28);
+  --shadow-modal: 0 24px 60px rgba(0, 0, 0, 0.25);
+
+  /* 文字（--font-* は src/app/layout.js の next/font が定義する） */
+  --font-body: var(--font-inter), var(--font-noto-jp), system-ui, sans-serif;
+  --font-heading: var(--font-zen-kaku), var(--font-noto-jp), sans-serif;
+
+  /* Legacy compat — 古いモジュール用に名前だけ残し、新しい値を指す */
+  --bg-hover:     var(--bg-page);
+  --shadow-md:    none;
+  --shadow-lg:    var(--shadow-popover);
+  --gap:          8px;
+  --pad:          8px;
+  --muted:        var(--text-muted);
+  --input-border: var(--border-strong);
+  --bg-light:     var(--bg-page);
+}
+
+/* ─── Base ─── */
+/* overflow-x: hidden にすると body が別のスクロール箱になり、
+   position: sticky が効かず、ホイールのスクロールも二重になる。
+   clip は横のはみ出しを隠すだけで、スクロール箱を作らない。 */
+html {
+  overscroll-behavior-y: contain;
+}
+html, body {
+  overflow-x: clip;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 14px;
+  background: var(--bg-page);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-family: var(--font-heading); }
+h1 { font-size: 28px; font-weight: 700; margin-bottom: 0.75rem; }
+h2 { font-size: 18px; font-weight: 700; }
+p  { margin-bottom: 1rem; }
+
+/* 金額・表の数字は桁をそろえる */
+table, .tabular-nums { font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  h1 { font-size: 24px; }
+}
+
+/* ─── App shell ─── */
+.appRoot {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+}
+
+/* ─── Spacing utilities ─── */
+.mt-6  { margin-top: 6px; }
+.mt-8  { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-18 { margin-top: 18px; }
+.ml-6  { margin-left: 6px; }
+.ml-8  { margin-left: 8px; }
+
+/* ─── Text utilities ─── */
+.text-sm-muted { font-size: 12px; color: var(--text-muted); }
+.text-sm-dark  { font-size: 12px; color: var(--text); }
+.text-muted-999{ color: var(--text-muted); }
+.error-text    { color: var(--error); margin-top: 8px; }
+.hint-small    { font-size: 13px; color: var(--text-sub); }
+.center-text   { text-align: center; }
+
+/* ─── Layout helpers ─── */
+.max-width-600     { max-width: 600px; }
+.max-w-50pc        { max-width: 50%; height: auto; }
+.img-responsive    { max-width: 100%; height: auto; display: block; }
+.scroll-x          { overflow-x: auto; }
+.container-responsive {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: 16px;
+  max-width: 1100px;
+}
+@media (max-width: 900px) { .container-responsive { max-width: 100%; } }
+
+/* ─── Image helpers ─── */
+.img-400x300-cover {
+  width: 400px; height: 300px;
+  object-fit: cover; display: block;
+}
+.img-full-cover { width: 100%; height: auto; object-fit: cover; display: block; }
+@media (max-width: 640px) {
+  .img-400x300-cover { width: 100%; max-width: 100%; height: auto; aspect-ratio: 4/3; }
+}
+
+/* ─── Progress bar ─── */
+.progress-outer {
+  width: 100%; height: 8px;
+  background: var(--bg-subtle);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--primary);
+  width: 0%;
+  transition: width 0.5s ease;
+  border-radius: 999px;
+}
+
+/* ─── Receipt grid ─── */
+.receipt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.receipt-card {
+  border: 1px solid var(--border);
+  padding: 8px;
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+.receipt-meta { font-size: 12px; color: var(--text); }
+.receipt-sub  { font-size: 12px; color: var(--text-sub); margin-top: 6px; }
+.no-receipt   { color: var(--text-muted); }
+
+@media (max-width: 900px) {
+  .receipt-grid { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+}
+@media (max-width: 900px) { .tabs { flex-wrap: wrap; } }
+
+/* ═══════════════════════════════════════════════════════════════
+   共通部品（ハンドオフ §4）
+   既存クラスとぶつからないよう、すべて ui- で始める。
+   ═══════════════════════════════════════════════════════════════ */
+
+a { color: var(--primary); }
+a:hover { color: var(--primary-dark); }
+
+:where(button, input, select, textarea) { font-family: inherit; }
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+/* ─── ページの見出し ─── */
+.ui-page { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+.ui-page-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end;
+  justify-content: space-between; gap: 16px;
+}
+.ui-page-head h1 { margin: 0; }
+.ui-eyebrow { font-size: 13px; color: var(--text-muted); margin: 0 0 4px; }
+.ui-page-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.ui-breadcrumb { font-size: 13px; color: var(--text-muted); margin: 0 0 6px; }
+.ui-breadcrumb a { color: var(--text-sub); text-decoration: none; }
+.ui-breadcrumb a:hover { color: var(--primary); text-decoration: underline; }
+.ui-section-title {
+  font-family: var(--font-heading); font-size: 18px; font-weight: 700; margin: 0;
+}
+.ui-muted { color: var(--text-muted); }
+.ui-sub   { color: var(--text-sub); }
+.ui-num   { font-variant-numeric: tabular-nums; }
+
+/* ─── カード ─── */
+.ui-card {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  border: none;
+  box-shadow: none;
+  min-width: 0;
+}
+.ui-card-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 16px;
+}
+.ui-card-strong {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.ui-card-strong .ui-muted,
+.ui-card-strong .ui-sub { color: var(--on-primary-sub); }
+@media (max-width: 640px) { .ui-card { padding: 20px; } }
+
+/* ─── 統計カード ─── */
+.ui-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+.ui-stat-label { font-size: 13px; color: var(--text-muted); margin: 0; }
+.ui-stat-value {
+  font-size: 32px; font-weight: 700; line-height: 1.2; margin: 8px 0 0;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.01em;
+}
+.ui-stat-note { font-size: 13px; color: var(--text-sub); margin: 6px 0 0; }
+.ui-card-strong .ui-stat-label { color: var(--on-primary-sub); }
+.ui-card-strong .ui-stat-note  { color: var(--on-primary); display: flex; align-items: center; gap: 8px; }
+.ui-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex: none; }
+@media (max-width: 640px) {
+  .ui-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ui-stat-value { font-size: 26px; }
+}
+
+/* ─── ボタン ─── */
+.ui-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 18px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background: var(--primary); color: var(--on-primary);
+  font-size: 14px; font-weight: 600; line-height: 1.2;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color .15s ease, border-color .15s ease;
+}
+.ui-btn:hover { background: var(--primary-dark); color: var(--on-primary); }
+.ui-btn:disabled, .ui-btn[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+.ui-btn-secondary { background: var(--bg-card); color: var(--text); border-color: var(--border-strong); }
+.ui-btn-secondary:hover { background: var(--bg-page); color: var(--text); }
+.ui-btn-danger { background: var(--bg-card); color: var(--error); border-color: var(--error-border); }
+.ui-btn-danger:hover { background: var(--error-light); color: var(--error); }
+.ui-btn-dark { background: var(--text); color: #fff; }
+.ui-btn-dark:hover { background: #000; color: #fff; }
+.ui-btn-text {
+  background: transparent; border-color: transparent; color: var(--primary);
+  padding: 0 10px;
+}
+.ui-btn-text:hover { background: var(--primary-light); color: var(--primary-dark); }
+.ui-btn-sm { min-height: 36px; min-width: 64px; padding: 0 12px; border-radius: 10px; font-size: 13px; }
+.ui-btn-lg { min-height: 54px; font-size: 15px; border-radius: var(--radius-md); }
+.ui-btn-block { width: 100%; }
+.ui-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0; flex: none;
+  border-radius: var(--radius); border: 1px solid transparent;
+  background: transparent; color: var(--text-sub); cursor: pointer;
+}
+.ui-icon-btn:hover { background: var(--bg-subtle); color: var(--text); }
+.ui-icon-btn.ui-danger { color: var(--error); }
+.ui-icon-btn.ui-danger:hover { background: var(--error-light); }
+
+/* ─── ステータスのチップ（値は変えない。色は data-status で決める） ─── */
+.ui-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; font-weight: 600; line-height: 1.2;
+  padding: 5px 10px; border-radius: var(--radius-pill);
+  white-space: nowrap;
+  background: var(--bg-subtle); color: var(--text-sub);
+}
+.ui-chip[data-status="確認中"]                  { background: var(--warning-light); color: var(--warning); }
+.ui-chip[data-status="支払い済み"],
+.ui-chip[data-status="承認済み"]                { background: var(--success-light); color: var(--success); }
+.ui-chip[data-status="却下"]                    { background: var(--error-light);   color: var(--error); }
+.ui-chip[data-status="未払い"]                  { background: var(--bg-subtle);     color: var(--text-sub); }
+.ui-chip-primary { background: var(--primary-light); color: var(--primary); }
+
+/* ─── 切り替えボタン（タブ・フィルター） ─── */
+.ui-seg { display: flex; flex-wrap: wrap; gap: 8px; }
+.ui-seg-btn {
+  min-height: 40px; padding: 0 16px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card); color: var(--text);
+  font-size: 14px; font-weight: 500; white-space: nowrap; cursor: pointer;
+}
+.ui-seg-btn:hover { background: var(--bg-page); }
+.ui-seg-btn[aria-selected="true"], .ui-seg-btn.is-active {
+  background: var(--text); color: #fff; border-color: var(--text); font-weight: 600;
+}
+
+/* ─── 進み具合のバー ─── */
+.ui-progress {
+  width: 100%; height: 8px; border-radius: var(--radius-pill);
+  background: var(--bg-subtle); overflow: hidden;
+}
+.ui-progress > span {
+  display: block; height: 100%; border-radius: inherit;
+  background: var(--primary); transition: width .5s ease;
+}
+.ui-card-strong .ui-progress { background: rgba(255, 255, 255, 0.18); }
+.ui-card-strong .ui-progress > span { background: var(--accent); }
+.ui-progress-lg { height: 10px; }
+
+/* ─── 入力欄・セレクト ─── */
+.ui-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ui-label { font-size: 13px; font-weight: 600; color: var(--text-sub); }
+.ui-required { color: var(--error); margin-left: 2px; }
+.ui-hint { font-size: 12px; color: var(--text-muted); }
+.ui-field-error { font-size: 12px; color: var(--error); }
+.ui-input, .ui-select, .ui-textarea {
+  width: 100%; min-height: 44px; padding: 0 14px;
+  border-radius: var(--radius); border: 1px solid var(--border-strong);
+  background: var(--bg-card); color: var(--text); font-size: 14px;
+}
+.ui-textarea { padding: 10px 14px; min-height: 88px; resize: vertical; }
+.ui-input:focus, .ui-select:focus, .ui-textarea:focus {
+  outline: 2px solid var(--primary); outline-offset: 1px;
+}
+.ui-input[aria-invalid="true"] { border-color: var(--error); }
+.ui-input-affix { position: relative; }
+.ui-input-affix > span {
+  position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); pointer-events: none;
+}
+.ui-input-affix > .ui-input { padding-left: 30px; }
+
+/* ─── 表 ─── */
+.ui-table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ui-table { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ui-table th {
+  font-size: 12px; font-weight: 600; color: var(--text-muted);
+  text-align: left; padding: 12px; white-space: nowrap;
+  border-bottom: 1px solid var(--divider);
+}
+.ui-table td { padding: 12px; border-bottom: 1px solid var(--divider); vertical-align: middle; }
+.ui-table tr:last-child td { border-bottom: none; }
+.ui-table th:first-child, .ui-table td:first-child { padding-left: 24px; }
+.ui-table th:last-child,  .ui-table td:last-child  { padding-right: 24px; }
+.ui-table .ui-amount, .ui-table th.ui-amount { text-align: right; font-weight: 600; white-space: nowrap; }
+.ui-table-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.ui-card-flush { padding: 0; overflow: hidden; }
+.ui-card-flush > .ui-card-head { padding: 20px 24px 0; margin-bottom: 8px; }
+.ui-empty { padding: 32px 24px; text-align: center; color: var(--text-muted); }
+
+/* ─── アバター ─── */
+.ui-avatar {
+  width: 36px; height: 36px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary-light); color: var(--primary);
+  font-weight: 700; font-size: 14px;
+}
+
+/* ─── モーダル ─── */
+.ui-modal-backdrop {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(16, 24, 21, 0.5);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+.ui-modal {
+  background: var(--bg-card); border-radius: 22px; box-shadow: var(--shadow-modal);
+  width: 100%; max-width: 600px; max-height: calc(100vh - 32px); overflow-y: auto;
+  display: flex; flex-direction: column;
+}
+.ui-modal-head {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  padding: 24px 24px 8px;
+}
+.ui-modal-head h2 { font-size: 22px; margin: 0; }
+.ui-modal-body { padding: 8px 24px 24px; display: flex; flex-direction: column; gap: 18px; }
+.ui-modal-foot {
+  display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap;
+  padding: 16px 24px; border-top: 1px solid var(--divider);
+}
+
+/* ─── お知らせ（トースト） ─── */
+.ui-toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 120;
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--text); color: #fff; border-radius: 12px; padding: 12px 18px;
+  font-size: 14px; box-shadow: var(--shadow-popover);
+}
+.ui-toast svg { color: var(--accent); }
+
+/* ─── お知らせの帯 ─── */
+.ui-banner {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: var(--radius);
+  background: var(--warning-light); color: var(--warning); font-size: 14px; font-weight: 500;
+}
+.ui-banner-error { background: var(--error-light); color: var(--error); }
+
+/* ─── 一覧の行（学生側の月の行など） ─── */
+.ui-list { display: flex; flex-direction: column; }
+.ui-list-row {
+  display: flex; align-items: center; gap: 14px; padding: 14px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.ui-list-row:last-child { border-bottom: none; }
+.ui-month-tile {
+  width: 44px; height: 44px; border-radius: 12px; flex: none;
+  background: var(--bg-page); color: var(--text);
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 15px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums;
+}
+.ui-month-tile small { font-size: 10px; font-weight: 500; color: var(--text-muted); }

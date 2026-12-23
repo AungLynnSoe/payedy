@@ -1,10 +1,21 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getAuthUser, canAccessStudent, unauthorized, forbidden } from "@/lib/apiAuth";
+import { hasPermission } from "@/lib/permissions";
 
 // GET /api/payments?studentId=xxx&status=xxx&limit=N&orderBy=createdAt
 export async function GET(req) {
   const url = new URL(req.url);
   const studentId = url.searchParams.get("studentId");
+
+  // 自分の支払いは本人が見られる。全員分（studentId なし）は「支払いの閲覧」権限が必要
+  const user = await getAuthUser();
+  if (!user) return unauthorized();
+  if (studentId) {
+    if (!canAccessStudent(user, studentId, "payments.view")) return forbidden();
+  } else if (!hasPermission(user, "payments.view")) {
+    return forbidden();
+  }
   const status = url.searchParams.get("status");
   const statusIn = url.searchParams.get("statusIn"); // comma-separated
   const verified = url.searchParams.get("verified");
@@ -44,6 +55,11 @@ export async function POST(req) {
     const body = await req.json();
     const { studentId, course, receiptBase64, amount, paymentMethod, month } = body;
     if (!studentId) return NextResponse.json({ error: "studentId required" }, { status: 400 });
+
+    // 本人の分だけアップロードできる（先生は学生の代わりに登録できる）
+    const user = await getAuthUser();
+    if (!user) return unauthorized();
+    if (!canAccessStudent(user, studentId, "students.manage")) return forbidden();
 
     const payment = await prisma.payment.create({
       data: {

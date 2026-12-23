@@ -7,6 +7,7 @@ import "./page.css";
 import Link from "next/link";
 import StatCard from "@/components/StatCard";
 import RecentActivity from "@/components/RecentActivity";
+import Icon from "@/components/Icon";
 
 export default function TeacherDashboard() {
   const { data: session } = useSession();
@@ -139,200 +140,179 @@ export default function TeacherDashboard() {
     fetchPending();
   };
 
-  const th = { padding: "8px 12px", fontWeight: 600, fontSize: 13, color: "#374151", whiteSpace: "nowrap" };
-  const td = { padding: "10px 12px", verticalAlign: "middle" };
-  const approveBtn = { padding: "5px 12px", borderRadius: 6, border: "none", background: "#10b981", color: "#fff", cursor: "pointer", fontWeight: 600, fontSize: 13 };
-  const rejectBtn = { padding: "5px 12px", borderRadius: 6, border: "none", background: "#ef4444", color: "#fff", cursor: "pointer", fontWeight: 600, fontSize: 13 };
-  const cancelBtn = { padding: "5px 12px", borderRadius: 6, border: "1px solid #ddd", background: "#fff", cursor: "pointer", fontSize: 13 };
-
   const stats = [
+    {
+      title: "支払い済みの合計",
+      value: `¥${totalPaid.toLocaleString()}`,
+      note: "支払い一覧を見る",
+      link: "/teacher/dashboard/payment",
+    },
     {
       title: "コース数",
       value: courseCount,
-      color: "#4F9DDE",
+      unit: "コース",
+      note: "コース一覧を見る",
       link: "/teacher/dashboard/course",
-      icon: (
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-          <rect width="20" height="14" x="2" y="5" rx="2" fill="#4F9DDE" />
-          <path d="M6 9h12" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" />
-        </svg>
-      ),
-    },
-    {
-      title: "支払金",
-      value: `¥${totalPaid.toLocaleString()}`,
-      color: "#57C785",
-      link: "/teacher/dashboard/payment",
-      icon: (
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-          <rect x="2" y="6" width="20" height="12" rx="2" fill="#57C785" />
-          <path d="M7 12h10" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" />
-          <circle cx="8.5" cy="12" r="0.8" fill="#fff" />
-        </svg>
-      ),
-    },
-    {
-      title: "ログ",
-      value: "一覧を見る",
-      color: "#A855F7",
-      link: "/admin/logs",
-      icon: (
-        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>
-          <rect x="4" y="3" width="16" height="18" rx="2" fill="#A855F7" />
-          <path d="M8 8h8M8 12h8M8 16h5" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" />
-        </svg>
-      ),
     },
   ];
 
   return (
-    <div className="dashboard">
+    <div className="ui-page teacher-dash">
       {/* Receipt preview modal */}
       {previewUrl && (
-        <div onClick={() => setPreviewUrl(null)} style={{
-          position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)",
-          display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, cursor: "zoom-out",
-        }}>
-          <img src={previewUrl} alt="receipt" style={{ maxWidth: "90vw", maxHeight: "90vh", borderRadius: 8 }} />
+        <div className="ui-modal-backdrop td-preview" onClick={() => setPreviewUrl(null)}>
+          <img src={previewUrl} alt="領収書" className="td-preview-img" />
         </div>
       )}
 
-      <header className="dashboard-header">
+      <header className="ui-page-head">
         <div>
-          <h1>学費管理システム・{user?.isAdmin ? "管理者用" : "教師用"}</h1>
-          <div style={{ color: "#666", marginTop: 6 }}>ようこそ、{user?.name || "先生"} さん</div>
+          <p className="ui-eyebrow">
+            {user?.roleName || (user?.isAdmin ? "管理者" : "先生")} · ようこそ、{user?.name || "先生"} さん
+          </p>
+          <h1>ダッシュボード</h1>
         </div>
+
+        {/* Month selector + Excel download */}
+        {(() => {
+          const year = new Date().getFullYear();
+          const months = Array.from({ length: 12 }, (_, i) => {
+            const m = i + 1;
+            return { value: `${year}-${String(m).padStart(2, "0")}`, label: `${year}年${m}月` };
+          });
+          return (
+            <div className="ui-page-actions">
+              <select
+                className="ui-select td-month"
+                aria-label="Excel の対象月"
+                value={selectedMonth}
+                onChange={(e) => setSelectedMonth(e.target.value)}
+              >
+                {months.map((m) => (
+                  <option key={m.value} value={m.value}>{m.label}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                className="ui-btn ui-btn-secondary"
+                onClick={handleExportExcel}
+                disabled={downloading}
+              >
+                <Icon name="download" size={18} />
+                {downloading ? "作成中..." : "Excel ダウンロード"}
+              </button>
+            </div>
+          );
+        })()}
       </header>
 
-      <div className="stats-grid">
+      <div className="ui-stats">
+        <StatCard title="承認待ち" value={pendingPayments.length} unit="件" strong />
         {stats.map((stat, index) => (
-          <Link key={index} href={stat.link} className="stat-card link-card">
-            <StatCard title={stat.title} value={stat.value} color={stat.color} icon={stat.icon} />
+          <Link key={index} href={stat.link} className="td-stat-link">
+            <StatCard title={stat.title} value={stat.value} unit={stat.unit} note={stat.note} />
           </Link>
         ))}
       </div>
 
-      {/* Month selector + Excel download */}
-      {(() => {
-        const year = new Date().getFullYear();
-        const months = Array.from({ length: 12 }, (_, i) => {
-          const m = i + 1;
-          return { value: `${year}-${String(m).padStart(2, "0")}`, label: `${year}年${m}月` };
-        });
-        return (
-          <div className="card" style={{ marginTop: 24, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-            <label style={{ fontWeight: 600, fontSize: 14, color: "#374151" }}>対象月を選択：</label>
-            <select
-              value={selectedMonth}
-              onChange={(e) => setSelectedMonth(e.target.value)}
-              style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #d1d5db", fontSize: 14, cursor: "pointer" }}>
-              {months.map((m) => (
-                <option key={m.value} value={m.value}>{m.label}</option>
-              ))}
-            </select>
-            <button
-              onClick={handleExportExcel}
-              disabled={downloading}
-              style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 20px", borderRadius: 8, border: "none",
-                background: downloading ? "#9ca3af" : "#3b82f6", color: "#fff",
-                cursor: downloading ? "default" : "pointer", fontWeight: 700, fontSize: 14 }}>
-              {downloading ? "作成中..." : "📥 Excelダウンロード"}
-            </button>
+      <div className="td-columns">
+        {/* Pending approvals section */}
+        <section className="ui-card ui-card-flush td-pending" aria-labelledby="td-pending-title">
+          <div className="ui-card-head">
+            <h2 id="td-pending-title" className="ui-section-title">承認待ちの支払い</h2>
+            <Link href="/teacher/dashboard/payment" className="td-more">すべて見る</Link>
           </div>
-        );
-      })()}
 
-      {/* Pending approvals section */}
-      <div className="card" style={{ marginTop: 24, marginBottom: 24 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 16 }}>
-          <h3 style={{ margin: 0 }}>承認待ち一覧</h3>
-          {pendingPayments.length > 0 && (
-            <span style={{
-              background: "#ef4444", color: "#fff",
-              borderRadius: 999, fontSize: 12, padding: "2px 8px", fontWeight: 700,
-            }}>{pendingPayments.length}</span>
-          )}
-        </div>
-
-        {pendingLoading ? (
-          <div style={{ color: "#888", padding: "12px 0" }}>読み込み中…</div>
-        ) : pendingPayments.length === 0 ? (
-          <div style={{ color: "#888", padding: "12px 0" }}>承認待ちの支払いはありません</div>
-        ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 14 }}>
-              <thead>
-                <tr style={{ background: "#f9fafb", textAlign: "left" }}>
-                  <th style={th}>学生番号</th>
-                  <th style={th}>金額</th>
-                  <th style={th}>対象月</th>
-                  <th style={th}>アップロード日</th>
-                  <th style={th}>領収書</th>
-                  <th style={th}>操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                {pendingPayments.map((p) => (
-                  <React.Fragment key={p.id}>
-                    <tr style={{ borderBottom: "1px solid #e5e7eb" }}>
-                      <td style={td}>
-                        <Link href={`/student/dashboard/${p.studentId}`} style={{ color: "#3b82f6" }}>
-                          {p.studentId}
-                        </Link>
-                      </td>
-                      <td style={td}>¥{Number(p.amount || 0).toLocaleString()}</td>
-                      <td style={td}>{p.month || "-"}</td>
-                      <td style={td}>
-                        {p.createdAt ? new Date(p.createdAt).toLocaleDateString("ja-JP") : "-"}
-                      </td>
-                      <td style={td}>
-                        {p.receiptBase64 ? (
-                          <img
-                            src={p.receiptBase64}
-                            alt="receipt"
-                            onClick={() => setPreviewUrl(p.receiptBase64)}
-                            style={{ width: 48, height: 48, objectFit: "cover", borderRadius: 4, cursor: "zoom-in", border: "1px solid #e5e7eb" }}
-                          />
-                        ) : <span style={{ color: "#bbb" }}>なし</span>}
-                      </td>
-                      <td style={td}>
-                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                          <button onClick={() => handleApprove(p.paymentId)} style={approveBtn}>承認</button>
-                          <button onClick={() => { setRejectingId(p.paymentId); setRejectReason(""); }} style={rejectBtn}>却下</button>
-                        </div>
-                      </td>
-                    </tr>
-                    {rejectingId === p.paymentId && (
+          {pendingLoading ? (
+            <div className="ui-empty">読み込み中…</div>
+          ) : pendingPayments.length === 0 ? (
+            <div className="ui-empty">承認待ちの支払いはありません</div>
+          ) : (
+            <div className="ui-table-wrap">
+              <table className="ui-table td-table">
+                <thead>
+                  <tr>
+                    <th>学生</th>
+                    <th>月</th>
+                    <th className="ui-amount">金額</th>
+                    <th>提出日</th>
+                    <th>領収書</th>
+                    <th className="td-right">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pendingPayments.map((p) => (
+                    <React.Fragment key={p.id}>
                       <tr>
-                        <td colSpan={6} style={{ padding: "8px 12px", background: "#fff7f7", borderBottom: "1px solid #e5e7eb" }}>
-                          <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                            <input
-                              type="text"
-                              placeholder="却下理由を入力..."
-                              value={rejectReason}
-                              onChange={(e) => setRejectReason(e.target.value)}
-                              style={{ flex: 1, padding: "6px 10px", border: "1px solid #fca5a5", borderRadius: 6, minWidth: 180 }}
-                              autoFocus
-                            />
-                            <button onClick={() => handleReject(p.paymentId)} style={rejectBtn}>送信</button>
-                            <button onClick={() => setRejectingId(null)} style={cancelBtn}>キャンセル</button>
+                        <td>
+                          <Link href={`/student/dashboard/${p.studentId}`} className="td-student">
+                            {p.studentId}
+                          </Link>
+                          {p.course && <p className="td-student-sub">{p.course}</p>}
+                        </td>
+                        <td>{p.month || "-"}</td>
+                        <td className="ui-amount">¥{Number(p.amount || 0).toLocaleString()}</td>
+                        <td className="ui-sub">
+                          {p.createdAt ? new Date(p.createdAt).toLocaleDateString("ja-JP") : "-"}
+                        </td>
+                        <td>
+                          {p.receiptBase64 ? (
+                            <button
+                              type="button"
+                              className="ui-btn ui-btn-text ui-btn-sm td-receipt"
+                              onClick={() => setPreviewUrl(p.receiptBase64)}
+                              aria-label={`${p.studentId} の領収書を表示`}
+                            >
+                              <Icon name="eye" size={16} />
+                              表示
+                            </button>
+                          ) : <span className="ui-muted">なし</span>}
+                        </td>
+                        <td>
+                          <div className="ui-table-actions">
+                            <button type="button" className="ui-btn ui-btn-sm" onClick={() => handleApprove(p.paymentId)}>承認</button>
+                            <button type="button" className="ui-btn ui-btn-danger ui-btn-sm" onClick={() => { setRejectingId(p.paymentId); setRejectReason(""); }}>却下</button>
                           </div>
                         </td>
                       </tr>
-                    )}
-                  </React.Fragment>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                      {rejectingId === p.paymentId && (
+                        <tr className="td-reject-row">
+                          <td colSpan={6}>
+                            <div className="td-reject">
+                              <input
+                                type="text"
+                                className="ui-input td-reject-input"
+                                placeholder="却下理由を入力..."
+                                aria-label="却下理由"
+                                value={rejectReason}
+                                onChange={(e) => setRejectReason(e.target.value)}
+                                autoFocus
+                              />
+                              <button type="button" className="ui-btn ui-btn-danger ui-btn-sm" onClick={() => handleReject(p.paymentId)}>送信</button>
+                              <button type="button" className="ui-btn ui-btn-secondary ui-btn-sm" onClick={() => setRejectingId(null)}>キャンセル</button>
+                            </div>
+                          </td>
+                        </tr>
+                      )}
+                    </React.Fragment>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
 
-      <aside>
-        <div className="card" style={{ marginBottom: 12 }}>
-          <h3 style={{ margin: 0 }}>クイックアクション</h3>
-        </div>
-        <div className="card">
+        <section className="ui-card td-activity" aria-labelledby="td-activity-title">
+          <div className="ui-card-head">
+            <h2 id="td-activity-title" className="ui-section-title">最近のアクティビティ</h2>
+            <button
+              type="button"
+              className="ui-btn ui-btn-text ui-btn-sm"
+              onClick={() => setRecentLimit((prev) => (prev === 3 ? 20 : 3))}
+            >
+              {recentLimit === 3 ? "もっと見る" : "閉じる"}
+            </button>
+          </div>
           <RecentActivity
             items={recentPayments.map((p) => {
               const t = p.createdAt ? new Date(p.createdAt) : new Date();
@@ -344,18 +324,8 @@ export default function TeacherDashboard() {
               return { title, time, detail, status: p.status, verified: p.verified, rejectReason: p.rejectReason };
             })}
           />
-          <div style={{ marginTop: 8, display: "flex", alignItems: "center" }}>
-            <div style={{ marginLeft: "auto" }}>
-              <button
-                onClick={() => setRecentLimit((prev) => (prev === 3 ? 20 : 3))}
-                style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid #ddd", background: "#fff" }}
-              >
-                {recentLimit === 3 ? "もっと見る" : "閉じる"}
-              </button>
-            </div>
-          </div>
-        </div>
-      </aside>
+        </section>
+      </div>
     </div>
   );
 }

@@ -1,3 +1,5 @@
+import { requirePermission, requireUser, requireStudentAccess, getAuthUser, canAccessStudent, unauthorized, forbidden } from "@/lib/apiAuth";
+import { hasPermission } from "@/lib/permissions";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
@@ -10,6 +12,8 @@ import {
 // Returns students who haven't fully paid for the selected month.
 // Uses the overflow rule: excess fills months after approvedAt month, wrapping if needed.
 export async function GET(req) {
+  const auth = await requirePermission("payments.view");
+  if (auth.error) return auth.error;
   const url = new URL(req.url);
   const selectedMonth = url.searchParams.get("month");
 

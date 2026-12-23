@@ -1,143 +1,139 @@
+/* 毎月の支払い（ハンドオフ §5 学生側「毎月の支払い」）
+   学生ダッシュボードと、先生用の学生詳細（[id]）の両方で使う。 */
+
+.schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ─── 上の行 ─── */
 .scheduleHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
   flex-wrap: wrap;
   gap: 8px;
 }
-
 .yearLabel {
-  font-size: 15px;
-  font-weight: 700;
-  color: #0F172A;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-sub);
 }
-
 .scheduleProgress {
-  font-size: 13px;
-  font-weight: 600;
-  color: #2563EB;
-  background: #EFF6FF;
-  padding: 4px 12px;
-  border-radius: 999px;
-}
-
-.loading {
-  margin-bottom: 8px;
-  font-size: 13px;
-  color: #64748B;
-}
-
-.tableWrap {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.table {
-  width: 100%;
-  border-collapse: collapse;
-  background: #fff;
-  border-radius: 10px;
-  overflow: hidden;
-  box-sizing: border-box;
-  table-layout: fixed;
-}
-
-.table td, .table th {
-  box-sizing: border-box;
-  min-width: 0;
-  word-break: break-word;
-}
-
-.table thead th {
-  text-align: left;
-  padding: 10px 14px;
-  background: #F8FAFC;
-  border-bottom: 1px solid #E2E8F0;
-  font-size: 11px;
-  font-weight: 600;
-  color: #64748B;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-
-.thLeft, .thRight, .thCenter, .td, .tdRight, .tdCenter {
-  padding: 12px 14px;
-  vertical-align: middle;
-}
-
-.tdRight, .thRight { text-align: right; }
-.tdCenter, .thCenter { text-align: center; }
-
-.rowBorder { border-bottom: 1px solid #F1F5F9; }
-.table tbody tr:last-child .rowBorder { border-bottom: none; }
-.table tbody tr:hover td { background: #F8FAFC; }
-
-/* ─── Input ─── */
-.inputAmount {
-  width: 110px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid #CBD5E1;
-  font-size: 13px;
-  color: #0F172A;
-  text-align: right;
-  transition: border-color 0.15s;
-}
-.inputAmount:focus { outline: none; border-color: #2563EB; box-shadow: 0 0 0 2px rgba(37,99,235,0.1); }
-
-.hiddenAmount {
-  display: inline-block;
-  padding: 6px 8px;
-  background: #F1F5F9;
-  border-radius: 6px;
-  color: #94A3B8;
-  font-size: 13px;
-}
-
-.amountText {
-  display: inline-block;
-  padding: 6px 0;
-  font-size: 14px;
-  font-weight: 600;
-  color: #0F172A;
-}
-
-/* ─── Receipt cell ─── */
-.receiptCell {
-  padding: 8px;
-}
-.receiptCell img {
-  width: 48px;
-  height: 48px;
-  object-fit: cover;
-  border-radius: 7px;
-  border: 1px solid #E2E8F0;
-}
-
-/* ─── Status badges ─── */
-.statusText {
-  display: inline-block;
-  padding: 4px 12px;
-  border-radius: 999px;
+  margin: 0;
   font-size: 12px;
   font-weight: 600;
-  min-width: 72px;
-  text-align: center;
-  background: #FEF3C7;
-  color: #92400E;
+  color: var(--primary);
+  background: var(--primary-light);
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-.paid    { background: #ECFDF5; color: #065F46; }
-.partial { background: #FFFBEB; color: #92400E; }
-.unpaid  { background: #FEF3C7; color: #92400E; }
+.loading { margin-bottom: 8px; font-size: 13px; color: var(--text-muted); }
 
-/* ─── Responsive ─── */
+/* ─── 小さいカード3つ ─── */
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.summaryCard {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 12px;
+  min-width: 0;
+}
+.summaryLabel { margin: 0; font-size: 11px; color: var(--text-muted); }
+.summaryValue {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.summaryPaid    { color: var(--success); }
+.summaryPending { color: var(--warning); }
+
+/* ─── 月の一覧 ─── */
+.listCard {
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  padding: 2px 16px;
+}
+.list { list-style: none; margin: 0; padding: 0; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--divider);
+}
+.row:last-child { border-bottom: none; }
+
+.monthTile {
+  width: 40px; height: 40px; border-radius: 11px; flex: none;
+  background: var(--bg-page); color: var(--text);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowBody { flex: 1; min-width: 0; }
+.amountText {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.rowNote {
+  margin: 1px 0 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.partialNote { margin: 2px 0 0; font-size: 12px; font-weight: 600; color: var(--warning); }
+.receipts { margin-top: 6px; }
+
+.empty { margin: 0; padding: 24px 0; text-align: center; font-size: 14px; color: var(--text-muted); }
+
+/* ─── ステータスのチップ（ui-chip + data-status が基本。一部支払いだけ追加） ─── */
+.statusText { flex: none; }
+/* 色は ui-chip[data-status] が決める（支払い済み / 未払い） */
+.paid    { font-weight: 600; }
+.unpaid  { font-weight: 600; }
+.statusText.partial { background: var(--warning-light); color: var(--warning); }
+
+/* ─── 以前の表用（互換のため残す） ─── */
+.tableWrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.table { width: 100%; border-collapse: collapse; }
+.thLeft, .thRight, .thCenter, .td, .tdRight, .tdCenter { padding: 12px; vertical-align: middle; }
+.tdRight, .thRight { text-align: right; }
+.tdCenter, .thCenter { text-align: center; }
+.rowBorder { border-bottom: 1px solid var(--divider); }
+.inputAmount {
+  width: 110px; min-height: 36px; padding: 0 10px;
+  border-radius: 10px; border: 1px solid var(--border-strong);
+  font-size: 13px; color: var(--text); text-align: right;
+}
+.inputAmount:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+.hiddenAmount {
+  display: inline-block; padding: 6px 8px; border-radius: 8px;
+  background: var(--bg-subtle); color: var(--text-muted); font-size: 13px;
+}
+.receiptCell { padding: 8px; }
+.receiptCell img {
+  width: 48px; height: 48px; object-fit: cover;
+  border-radius: 8px; border: 1px solid var(--border);
+}
+
 @media (max-width: 640px) {
-  .table thead th { padding: 8px 10px; font-size: 10px; }
-  .td, .tdRight, .tdCenter, .thLeft, .thRight, .thCenter { padding: 10px; font-size: 13px; }
-  .inputAmount { width: 80px; padding: 5px 7px; }
-  .receiptCell img { width: 40px; height: 40px; }
-  .statusText { min-width: 60px; padding: 4px 8px; font-size: 11px; }
-  .paid, .partial, .unpaid { min-width: 60px; }
+  .summaryValue { font-size: 16px; }
 }

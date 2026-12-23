@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import Icon from "@/components/Icon";
 import "./review.css";
 
 export default function ReviewPaymentsPage() {
@@ -70,41 +71,51 @@ export default function ReviewPaymentsPage() {
   };
 
   return (
-    <main style={{ padding: 24 }}>
-      <h1>支払審査</h1>
-      {error && <div style={{ color: "red" }}>{error}</div>}
-      {loading && <div>読み込み中…</div>}
-
-      <div style={{ marginBottom: 12 }}>
-        <label>フィルター: </label>
-        <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-          <option value="all">全て</option>
-          <option value="pending">審査中</option>
-          <option value="needs_review">要確認</option>
-        </select>
+    <div className="ui-page reviewPage">
+      <div className="ui-page-head">
+        <h1>支払審査</h1>
+        <div className="ui-field reviewFilter">
+          <label className="ui-label" htmlFor="review-filter">フィルター</label>
+          <select id="review-filter" className="ui-select" value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="all">全て</option>
+            <option value="pending">審査中</option>
+            <option value="needs_review">要確認</option>
+          </select>
+        </div>
       </div>
 
-      {filtered.length === 0 && !loading && <div>対象の支払いがありません。</div>}
+      {error && <p className="ui-banner ui-banner-error" role="alert">{error}</p>}
+      {loading && <p className="ui-banner" role="status">読み込み中…</p>}
 
-      <div>
+      {filtered.length === 0 && !loading && <div className="ui-card ui-empty">対象の支払いがありません。</div>}
+
+      <ul className="reviewList">
         {filtered.map((p) => (
-          <div key={p.paymentId || p.id} style={{ border: "1px solid #ddd", borderRadius: 8, padding: 12, marginBottom: 8 }}>
-            <div><strong>学生ID:</strong> {p.studentId}</div>
-            <div><strong>金額:</strong> ¥{Number(p.amount || 0).toLocaleString()}</div>
-            <div><strong>ステータス:</strong> {p.status}</div>
-            <div><strong>月:</strong> {p.month || "-"}</div>
-            {p.receiptBase64 && (
-              <div style={{ marginTop: 8 }}>
-                <img src={p.receiptBase64} alt="receipt" style={{ maxWidth: 200, borderRadius: 4 }} />
-              </div>
-            )}
-            <div style={{ marginTop: 8, display: "flex", gap: 8 }}>
-              <button onClick={() => decide(p.paymentId || p.id, "approve")} style={{ background: "#57C785", color: "#fff", border: "none", borderRadius: 6, padding: "6px 16px" }}>承認</button>
-              <button onClick={() => decide(p.paymentId || p.id, "reject")} style={{ background: "#E55", color: "#fff", border: "none", borderRadius: 6, padding: "6px 16px" }}>却下</button>
+          <li key={p.paymentId || p.id} className="ui-card reviewItem">
+            <div className="reviewMain">
+              {p.receiptBase64 && (
+                <img src={p.receiptBase64} alt={`学生ID ${p.studentId} の領収書`} className="reviewThumb" />
+              )}
+              <dl className="reviewMeta">
+                <div><dt>学生ID</dt><dd>{p.studentId}</dd></div>
+                <div><dt>金額</dt><dd className="reviewAmount">¥{Number(p.amount || 0).toLocaleString()}</dd></div>
+                <div><dt>ステータス</dt><dd><span className="ui-chip reviewChip" data-review-status={p.status}>{p.status}</span></dd></div>
+                <div><dt>月</dt><dd>{p.month || "-"}</dd></div>
+              </dl>
             </div>
-          </div>
+            <div className="reviewActions">
+              <button type="button" className="ui-btn ui-btn-danger" onClick={() => decide(p.paymentId || p.id, "reject")}>
+                <Icon name="close" size={16} strokeWidth={2} />
+                却下
+              </button>
+              <button type="button" className="ui-btn" onClick={() => decide(p.paymentId || p.id, "approve")}>
+                <Icon name="check" size={16} strokeWidth={2} />
+                承認
+              </button>
+            </div>
+          </li>
         ))}
-      </div>
-    </main>
+      </ul>
+    </div>
   );
 }

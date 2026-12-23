@@ -1,145 +1,74 @@
-.reviewPage {
-  padding: 24px 20px;
-  max-width: 860px;
-  margin: 0 auto;
-  box-sizing: border-box;
-  font-family: "Inter", "Noto Sans JP", system-ui, sans-serif;
-}
+/* 支払いの確認（新しいデザインなし: §2 トークン + §4 部品の見た目だけ。レイアウトは今のまま）
+   すべて .reviewPage の下に閉じ込める（global CSS なので他ページへ漏らさない）。 */
 
-.reviewHeader {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 20px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #E2E8F0;
-}
+.reviewPage .reviewFilter { min-width: 200px; }
 
-.reviewHeader h2 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  color: #0F172A;
-  letter-spacing: -0.02em;
-}
-
-.reviewHeader .right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.linkBtn {
-  padding: 7px 12px;
-  background: #F1F5F9;
-  border: 1px solid #E2E8F0;
-  border-radius: 7px;
-  text-decoration: none;
-  font-size: 13px;
-  font-weight: 500;
-  color: #475569;
-  transition: background 0.12s, color 0.12s;
-}
-.linkBtn:hover { background: #E0EAFF; color: #2563EB; border-color: #BFDBFE; }
-
-/* ─── List ─── */
-.reviewList {
+/* ─── 一覧 ─── */
+.reviewPage .reviewList {
   list-style: none;
   padding: 0;
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
 
-.reviewItem {
-  display: flex;
-  justify-content: space-between;
-  align-items: stretch;
-  gap: 16px;
-  background: #fff;
-  border: 1px solid #E2E8F0;
-  border-radius: 12px;
-  padding: 14px 16px;
-  box-shadow: 0 1px 2px rgba(15,23,42,0.04);
-  transition: box-shadow 0.15s;
-}
-.reviewItem:hover { box-shadow: 0 4px 12px rgba(15,23,42,0.07); }
-
-.reviewItem .left {
-  display: flex;
-  gap: 14px;
-  flex: 1;
-  min-width: 0;
-}
-
-/* ─── Receipt thumbnail ─── */
-.thumb {
-  width: 72px;
-  height: 72px;
-  border: 1px solid #E2E8F0;
-  border-radius: 8px;
-  overflow: hidden;
-  background: #F8FAFC;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.thumb img { width: 100%; height: 100%; object-fit: cover; }
-.noimg { color: #94A3B8; font-size: 11px; text-align: center; }
-
-/* ─── Meta ─── */
-.meta {
+.reviewPage .reviewItem {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  justify-content: center;
-  min-width: 0;
+  gap: 16px;
 }
 
-.meta strong { font-size: 14px; font-weight: 700; color: #0F172A; }
-.muted { font-size: 12px; color: #64748B; }
-
-/* ─── Actions ─── */
-.actions {
+.reviewPage .reviewMain {
   display: flex;
-  align-items: center;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.reviewPage .reviewThumb {
+  width: 200px;
+  max-width: 100%;
+  border-radius: var(--radius);
+  background: var(--bg-page);
+  object-fit: cover;
+}
+
+.reviewPage .reviewMeta {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
-  flex-shrink: 0;
+  margin: 0;
+  min-width: 0;
+  font-size: 14px;
 }
-
-.actions .approve {
-  background: #ECFDF5;
-  color: #065F46;
-  border: 1px solid #A7F3D0;
-  padding: 8px 14px;
-  border-radius: 7px;
-  font-size: 13px;
+.reviewPage .reviewMeta > div { display: flex; align-items: center; gap: 12px; }
+.reviewPage .reviewMeta dt {
+  width: 80px;
+  flex: none;
+  font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
-  transition: background 0.12s;
+  color: var(--text-muted);
 }
-.actions .approve:hover { background: #D1FAE5; }
+.reviewPage .reviewMeta dd { margin: 0; color: var(--text); }
+.reviewPage .reviewAmount { font-weight: 600; font-variant-numeric: tabular-nums; }
 
-.actions .reject {
-  background: #FEF2F2;
-  color: #991B1B;
-  border: 1px solid #FECACA;
-  padding: 8px 14px;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.12s;
+/* このページのステータス値（審査中・要確認・承認・却下）の色。値そのものは変えない */
+.reviewPage .reviewChip[data-review-status="審査中"],
+.reviewPage .reviewChip[data-review-status="要確認"] { background: var(--warning-light); color: var(--warning); }
+.reviewPage .reviewChip[data-review-status="承認"]   { background: var(--success-light); color: var(--success); }
+.reviewPage .reviewChip[data-review-status="却下"]   { background: var(--error-light);   color: var(--error); }
+
+/* ─── ボタン（右寄せ: 却下 → 承認） ─── */
+.reviewPage .reviewActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
 }
-.actions .reject:hover { background: #FEE2E2; }
 
-.loading { color: #64748B; font-size: 14px; }
-.error   { color: #EF4444; font-size: 14px; }
-
-/* ─── Responsive ─── */
-@media (max-width: 560px) {
-  .reviewItem { flex-direction: column; }
-  .actions { justify-content: flex-end; }
-  .actions .approve, .actions .reject { flex: 1; text-align: center; }
+@media (max-width: 640px) {
+  .reviewPage .reviewFilter { width: 100%; }
+  .reviewPage .reviewActions .ui-btn { flex: 1; }
 }

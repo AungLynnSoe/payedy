@@ -6,6 +6,23 @@ import { getAcademicYear, getGradeInfo } from "@/lib/academicYear";
 import styles from "./page.module.css";
 import receiptStyles from "@/components/ReceiptList.module.css";
 import PaymentSchedule from "@/components/PaymentSchedule";
+import Icon from "@/components/Icon";
+import Logout from "@/components/Logout";
+import ThemePicker from "@/components/ThemePicker";
+
+// 下タブのラベルとアイコン（見た目だけ。タブの state は activeTab のまま）
+const TAB_META = {
+  overview: { label: "概要", icon: "home" },
+  history: { label: "毎月の支払い", icon: "calendar" },
+  upload: { label: "アップロード", icon: "upload" },
+  profile: { label: "プロフィール", icon: "user" },
+};
+
+// "2026-12" → "12"（月のタイル用の表示だけ）
+const monthNumber = (monthStr) => {
+  const mm = String(monthStr || "").split("-")[1];
+  return mm ? String(Number(mm)) : "-";
+};
 
 export default function StudentDashboardPage() {
   const { data: session, status } = useSession();
@@ -368,8 +385,8 @@ export default function StudentDashboardPage() {
   if (status === "unauthenticated") {
     return (
       <div className={styles.center}>
-        <h2>サインインしてください</h2>
-        <button className={styles.primaryBtn} onClick={() => signIn()}>サインイン</button>
+        <h2 className="ui-section-title">サインインしてください</h2>
+        <button type="button" className="ui-btn" onClick={() => signIn()}>サインイン</button>
       </div>
     );
   }
@@ -408,148 +425,204 @@ export default function StudentDashboardPage() {
   else if (hasJapanese && studentYearJP) courseDisplayName = `${rawCourseName} ${studentYearJP}`.trim();
   else if (!hasJapanese && studentYearEN) courseDisplayName = `${rawCourseName} ${studentYearEN}`.trim();
 
+  // 表示用（render 中の簡単な組み立てだけ。計算ロジックは上のまま）
+  const displayName = student?.name || session?.user?.name || "";
+  const academicYearLabel = `${getAcademicYear(new Date())}年度`;
+  const paymentStatusLabel = (p) => (p.verified ? "承認済み" : p.status === "却下" ? "却下" : "確認中");
+  const pendingMonths = Array.from(
+    new Set(payments.filter((p) => paymentStatusLabel(p) === "確認中").map((p) => p.month).filter(Boolean))
+  );
+  const hasPending = payments.some((p) => paymentStatusLabel(p) === "確認中");
+
   return (
-    <main className={styles.container}>
-      <header className={styles.tabs}>
-        {["overview", "history", "upload", "profile"].map((tab) => (
-          <button
-            key={tab}
-            className={`${styles.tab} ${activeTab === tab ? styles.active : ""}`}
-            onClick={() => setActiveTab(tab)}
-          >
-            {tab === "overview" ? "概要" : tab === "history" ? "毎月の支払い" : tab === "upload" ? "レシートをアップロード" : "プロフィール"}
-          </button>
-        ))}
-      </header>
-
-      {activeTab === "overview" && (
-        <section className={styles.card}>
-          <h1 className={styles.title}>支払い状況</h1>
-          <div className={styles.infoBox}><div>コース: {courseDisplayName}</div></div>
-          <div className={styles["progress-row"]}>
-            <span className={styles.label}>支払い進捗</span>
-            <span className={styles.percent}>{progress.toFixed(1)}%</span>
-          </div>
-          <div className={styles["progress-wrap"]}>
-            <div className={styles["progress-bar"]} style={{ width: `${progress}%` }} />
-          </div>
-          <div className={styles.stats}>
-            <article className={styles.stat}>
-              <div className={styles["stat-label"]}>総学費</div>
-              <div className={styles["stat-value"]}>{total.toLocaleString()}円</div>
-            </article>
-            <article className={styles.stat}>
-              <div className={styles["stat-label"]}>支払い済み</div>
-              <div className={`${styles["stat-value"]} ${styles.paid}`}>{paid.toLocaleString()}円</div>
-            </article>
-            <article className={styles.stat}>
-              <div className={styles["stat-label"]}>残り</div>
-              <div className={`${styles["stat-value"]} ${styles.remain}`}>{remaining.toLocaleString()}円</div>
-            </article>
-            {typeof prevYearRemaining === "number" && prevYearRemaining > 0 && (
-              <article className={styles.stat}>
-                <div className={styles["stat-label"]}>
-                  前年度（{(new Date().getMonth() + 1 >= 4 ? new Date().getFullYear() : new Date().getFullYear() - 1) - 1}年度）の残り
-                </div>
-                <div className={styles["stat-value"]}>{prevYearRemaining.toLocaleString()}円</div>
-              </article>
-            )}
-          </div>
-
-          <div className={styles.tableWrap}>
-            <table className={styles.paymentTable}>
-              <tbody>
-                {payments.map((p) => {
-                  const date = p.createdAt ? new Date(p.createdAt) : new Date();
-                  const statusLabel = p.verified ? "承認済み" : p.status === "却下" ? "却下" : "確認中";
-                  const statusColor = p.verified ? "#166534" : p.status === "却下" ? "#991B1B" : "#92400E";
-                  const statusBg = p.verified ? "#DCFCE7" : p.status === "却下" ? "#FEE2E2" : "#FEF9C3";
-                  return (
-                    <tr key={p.paymentId || p.id}>
-                      <td data-label="日付">{date.toLocaleDateString("ja-JP")}</td>
-                      <td data-label="時間">{date.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}</td>
-                      <td data-label="金額">¥{p.amount?.toLocaleString()}</td>
-                      <td data-label="支払方法">{p.paymentMethod || "-"}</td>
-                      <td data-label="状態">
-                        <span style={{ display: "inline-block", padding: "3px 10px", borderRadius: 999, fontSize: 12, fontWeight: 600, background: statusBg, color: statusColor }}>
-                          {statusLabel}
-                        </span>
-                        {p.rejectReason && <div style={{ fontSize: 11, color: "#991B1B", marginTop: 2 }}>{p.rejectReason}</div>}
-                      </td>
-                      <td data-label="レシート">
-                        <div className={styles.paymentAction}>
-                          {p.receiptBase64 ? (
-                            <img src={p.receiptBase64} alt={`receipt-${p.paymentId}`} className={receiptStyles.thumb} onClick={() => setLightboxSrc(p.receiptBase64)} />
-                          ) : (
-                            <div className={receiptStyles.placeholder}><span className={receiptStyles.placeholderText}>No image</span></div>
-                          )}
-                          {!p.verified && p.status !== "却下" && (
-                            <button
-                              className={styles.secondaryBtn}
-                              style={{ fontSize: 12, padding: "4px 10px", color: "#DC2626", borderColor: "#FECACA", background: "#FEF2F2" }}
-                              onClick={() => handleDeletePayment(p.paymentId || p.id)}
-                            >
-                              削除
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-
-          {lightboxSrc && (
-            <div className={receiptStyles.modal} onClick={() => setLightboxSrc(null)} role="dialog" aria-modal="true">
-              <div className={receiptStyles.modalContent} onClick={(e) => e.stopPropagation()}>
-                <button className={receiptStyles.closeBtn} onClick={() => setLightboxSrc(null)} aria-label="閉じる">×</button>
-                <img src={lightboxSrc} alt="receipt-large" className={receiptStyles.modalImage} />
+    <div className={styles.shell}>
+      <main className={styles.container}>
+        {activeTab === "overview" && (
+          <>
+            <header className={styles.topBar}>
+              <div className={styles.brand}>
+                <span className={styles.logo} aria-hidden="true">P</span>
+                <span className={styles.brandName}>PayEdu</span>
               </div>
-            </div>
-          )}
-        </section>
-      )}
+              <button type="button" className={styles.bellBtn} aria-label="通知">
+                <Icon name="bell" size={20} />
+              </button>
+            </header>
 
-      {activeTab === "history" && (
-        <section className={styles.card}>
-          <PaymentSchedule student={student} courseInfo={courseInfo} payments={payments} />
-        </section>
-      )}
+            <div className={styles.pageHead}>
+              <p className={styles.eyebrow}>{academicYearLabel} · {courseDisplayName}</p>
+              <h1 className={styles.pageTitle}>{displayName ? `こんにちは、${displayName}さん` : "こんにちは"}</h1>
+            </div>
 
-      {activeTab === "upload" && (
-        <section className={styles.uploadSection}>
-          <h2 className={styles.uploadTitle}>領収書アップロード</h2>
-          <p className={styles.uploadSubtitle}>支払いの証明として領収書画像を提出してください</p>
-          <div className={styles.uploadForm}>
-            <div className={styles.uploadField}>
-              <span className={styles.uploadLabel}>対象月</span>
-              <input
-                type="month"
-                className={styles.uploadInput}
-                value={receiptMonth}
-                onChange={(e) => setReceiptMonth(e.target.value)}
-              />
+            <section className={`ui-card-strong ${styles.balanceCard}`} aria-label="学費の状況">
+              <div>
+                <p className={styles.balanceLabel}>残りの学費</p>
+                <p className={styles.balanceAmount}>¥{remaining.toLocaleString()}</p>
+              </div>
+              <div className={styles.balanceProgress}>
+                <div
+                  className="ui-progress ui-progress-lg"
+                  role="progressbar"
+                  aria-label="支払いの進み具合"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(progress)}
+                >
+                  <span style={{ width: `${progress}%` }} />
+                </div>
+                <p className={styles.balanceNote}>{Math.round(progress)}% 支払い済み</p>
+              </div>
+              <dl className={styles.balanceGrid}>
+                <div>
+                  <dt>学費合計</dt>
+                  <dd>¥{total.toLocaleString()}</dd>
+                </div>
+                <div>
+                  <dt>支払い済み</dt>
+                  <dd>¥{paid.toLocaleString()}</dd>
+                </div>
+                {typeof prevYearRemaining === "number" && prevYearRemaining > 0 && (
+                  <div className={styles.balanceWide}>
+                    <dt>
+                      前年度（{(new Date().getMonth() + 1 >= 4 ? new Date().getFullYear() : new Date().getFullYear() - 1) - 1}年度）の残り
+                    </dt>
+                    <dd>¥{prevYearRemaining.toLocaleString()}</dd>
+                  </div>
+                )}
+              </dl>
+            </section>
+
+            {hasPending && (
+              <div className={styles.pendingBanner} role="status">
+                <Icon name="clock" size={20} className={styles.pendingIcon} />
+                <p>
+                  {pendingMonths.length > 0
+                    ? `${pendingMonths.map((m) => `${monthNumber(m)}月`).join("・")}分の領収書を先生が確認中です。`
+                    : "領収書を先生が確認中です。"}
+                </p>
+              </div>
+            )}
+
+            <button type="button" className={`ui-btn ui-btn-dark ui-btn-block ${styles.bigUploadBtn}`} onClick={() => setActiveTab("upload")}>
+              <Icon name="upload" size={20} />
+              レシートをアップロード
+            </button>
+
+            <section className={styles.section}>
+              <div className={styles.sectionHead}>
+                <h2 className="ui-section-title">毎月の支払い</h2>
+                <button type="button" className={`ui-btn ui-btn-text ${styles.seeAll}`} onClick={() => setActiveTab("history")}>
+                  すべて見る
+                </button>
+              </div>
+              <div className={styles.listCard}>
+                {payments.length === 0 ? (
+                  <p className={styles.empty}>まだ提出した領収書はありません</p>
+                ) : (
+                  <ul className={`ui-list ${styles.plainList}`}>
+                    {payments.map((p) => {
+                      const date = p.createdAt ? new Date(p.createdAt) : new Date();
+                      const statusLabel = paymentStatusLabel(p);
+                      return (
+                        <li key={p.paymentId || p.id} className={`ui-list-row ${styles.payRow}`}>
+                          <span className="ui-month-tile" aria-hidden="true">
+                            {monthNumber(p.month)}
+                            <small>月</small>
+                          </span>
+                          <div className={styles.rowBody}>
+                            <p className={styles.rowAmount}>¥{p.amount?.toLocaleString()}</p>
+                            <p className={styles.rowNote}>
+                              {date.toLocaleDateString("ja-JP")} {date.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit" })}に提出
+                              {p.paymentMethod ? ` · ${p.paymentMethod}` : ""}
+                            </p>
+                            {p.rejectReason && <p className={styles.rowReject}>{p.rejectReason}</p>}
+                          </div>
+                          <div className={styles.rowSide}>
+                            <span className="ui-chip" data-status={statusLabel}>{statusLabel}</span>
+                            <div className={styles.paymentAction}>
+                              {p.receiptBase64 ? (
+                                <img
+                                  src={p.receiptBase64}
+                                  alt={`receipt-${p.paymentId}`}
+                                  className={`${receiptStyles.thumb} ${styles.rowThumb}`}
+                                  onClick={() => setLightboxSrc(p.receiptBase64)}
+                                  role="button"
+                                  tabIndex={0}
+                                  aria-label="領収書を大きく表示"
+                                  onKeyDown={(e) => { if (e.key === "Enter") setLightboxSrc(p.receiptBase64); }}
+                                />
+                              ) : (
+                                <div className={`${receiptStyles.placeholder} ${styles.rowThumb}`}>
+                                  <Icon name="image" size={18} className={styles.noImageIcon} title="画像なし" />
+                                </div>
+                              )}
+                              {!p.verified && p.status !== "却下" && (
+                                <button
+                                  type="button"
+                                  className="ui-icon-btn ui-danger"
+                                  aria-label="この支払いを削除"
+                                  onClick={() => handleDeletePayment(p.paymentId || p.id)}
+                                >
+                                  <Icon name="trash" size={18} />
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            </section>
+
+            {lightboxSrc && (
+              <div className={receiptStyles.modal} onClick={() => setLightboxSrc(null)} role="dialog" aria-modal="true">
+                <div className={receiptStyles.modalContent} onClick={(e) => e.stopPropagation()}>
+                  <button type="button" className={receiptStyles.closeBtn} onClick={() => setLightboxSrc(null)} aria-label="閉じる">
+                    <Icon name="close" size={20} />
+                  </button>
+                  <img src={lightboxSrc} alt="receipt-large" className={receiptStyles.modalImage} />
+                </div>
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "history" && (
+          <>
+            <div className={styles.pageHead}>
+              <p className={styles.eyebrow}>{courseDisplayName}</p>
+              <h1 className={styles.pageTitle}>毎月の支払い</h1>
             </div>
-            <div className={styles.uploadField}>
-              <span className={styles.uploadLabel}>支払い金額（円）</span>
-              <input
-                type="number"
-                className={styles.uploadInput}
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="例: 86000"
-                min="0"
-              />
+            <PaymentSchedule student={student} courseInfo={courseInfo} payments={payments} />
+          </>
+        )}
+
+        {activeTab === "upload" && (
+          <>
+            <div className={styles.pageHead}>
+              <p className={styles.eyebrow}>先生が確認したら、支払い済みになります</p>
+              <h1 className={styles.pageTitle}>レシートをアップロード</h1>
             </div>
-            <div className={styles.uploadField}>
-              <span className={styles.uploadLabel}>領収書画像</span>
-              <label className={styles.uploadFileLabel}>
+
+            <section className={styles.formCard} aria-label="レシートの提出">
+              <div className="ui-field">
+                <label htmlFor="receipt-month" className={styles.fieldLabel}>どの月の支払いですか</label>
+                <input
+                  id="receipt-month"
+                  type="month"
+                  className={`ui-input ${styles.tallInput}`}
+                  value={receiptMonth}
+                  onChange={(e) => setReceiptMonth(e.target.value)}
+                />
+              </div>
+
+              <label className={styles.dropZone}>
                 <input
                   type="file"
                   accept="image/*"
-                  style={{ display: "none" }}
+                  className={styles.fileInput}
                   onChange={(e) => {
                     const f = e.target.files?.[0];
                     setFile(f);
@@ -557,60 +630,140 @@ export default function StudentDashboardPage() {
                   }}
                 />
                 {previewUrl ? (
-                  <div className={styles.uploadPreview}>
-                    <img src={previewUrl} alt="preview" className={styles.uploadPreviewImg} />
-                    <span className={styles.uploadPreviewName}>{file?.name}</span>
-                    <span className={styles.uploadPreviewChange}>クリックして変更</span>
-                  </div>
+                  <>
+                    <img src={previewUrl} alt="preview" className={styles.previewImg} />
+                    <span className={styles.dropTitle}>{file?.name}</span>
+                    <span className={styles.dropChange}>タップして変更</span>
+                  </>
                 ) : (
-                  <div className={styles.uploadDropArea}>
-                    <span className={styles.uploadDropIcon}>📎</span>
-                    <span className={styles.uploadDropText}>クリックしてファイルを選択</span>
-                    <span className={styles.uploadDropHint}>JPG・PNG・GIF 対応</span>
-                  </div>
+                  <>
+                    <span className={styles.dropIcon} aria-hidden="true">
+                      <Icon name="camera" size={26} />
+                    </span>
+                    <span className={styles.dropTitle}>写真を撮る・画像を選ぶ</span>
+                    <span className={styles.dropHint}>JPG・PNG・GIF などの画像</span>
+                  </>
                 )}
               </label>
-            </div>
-            <div className={styles.uploadBtnWrap}>
+
+              <div className="ui-field">
+                <label htmlFor="receipt-amount" className={styles.fieldLabel}>支払った金額</label>
+                <div className="ui-input-affix">
+                  <span aria-hidden="true">¥</span>
+                  <input
+                    id="receipt-amount"
+                    type="number"
+                    inputMode="numeric"
+                    className={`ui-input ${styles.tallInput}`}
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    placeholder="例: 86000"
+                    min="0"
+                  />
+                </div>
+              </div>
+
               <button
-                className={styles.uploadBtn}
+                type="button"
+                className={`ui-btn ui-btn-block ${styles.submitBtn}`}
                 onClick={() => handleReceiptUpload(receiptMonth || undefined)}
                 disabled={uploading || !file || !amount || !receiptMonth}
               >
                 {uploading ? "アップロード中..." : "送信する"}
               </button>
-            </div>
-          </div>
-        </section>
-      )}
+            </section>
 
-      {activeTab === "profile" && (
-        <section className={styles.card}>
-          <div className={styles.profilePageWrap}>
-            <div className={styles.profilePageAvatar}>
-              {session?.user?.image
-                ? <img src={session.user.image} alt="avatar" className={styles.profilePageImg} referrerPolicy="no-referrer" />
-                : <span>{(student?.name || session?.user?.name || "?").charAt(0).toUpperCase()}</span>
-              }
-            </div>
-            <div className={styles.profilePageName}>{student?.name || session?.user?.name || "未設定"}</div>
-            <div className={styles.profileGrid}>
-              {[
-                { label: "メールアドレス", value: session?.user?.email || student?.email || "-" },
-                { label: "学籍番号", value: student?.studentId || "未登録" },
-                { label: "コース", value: courseDisplayName || "未設定" },
-                { label: "学年", value: student?.gradeJP || studentYearJP || "-" },
-                { label: "入学年", value: student?.entranceYear ? `${student.entranceYear}年` : "-" },
-              ].map(({ label, value }) => (
-                <div key={label} className={styles.profileGridItem}>
-                  <span className={styles.profileGridLabel}>{label}</span>
-                  <span className={styles.profileGridValue}>{value}</span>
+            {payments.length > 0 && (
+              <section className={styles.section}>
+                <h2 className="ui-section-title">最近の提出</h2>
+                <div className={styles.listCard}>
+                  <ul className={`ui-list ${styles.plainList}`}>
+                    {payments.slice(0, 3).map((p) => {
+                      const date = p.createdAt ? new Date(p.createdAt) : new Date();
+                      const statusLabel = paymentStatusLabel(p);
+                      return (
+                        <li key={p.paymentId || p.id} className={`ui-list-row ${styles.recentRow}`}>
+                          <span className={styles.fileTile} aria-hidden="true">
+                            <Icon name="file" size={20} />
+                          </span>
+                          <div className={styles.rowBody}>
+                            <p className={styles.recentTitle}>
+                              {p.month ? `${monthNumber(p.month)}月分 · ` : ""}¥{p.amount?.toLocaleString()}
+                            </p>
+                            <p className={styles.rowNote}>{date.toLocaleDateString("ja-JP")}</p>
+                          </div>
+                          <span className="ui-chip" data-status={statusLabel}>{statusLabel}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
                 </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-    </main>
+              </section>
+            )}
+          </>
+        )}
+
+        {activeTab === "profile" && (
+          <>
+            <h1 className={styles.pageTitle}>プロフィール</h1>
+
+            <section className={`ui-card-strong ${styles.profileCard}`}>
+              <div className={styles.profileAvatar} aria-hidden="true">
+                {session?.user?.image
+                  ? <img src={session.user.image} alt="" className={styles.profileImg} referrerPolicy="no-referrer" />
+                  : <span>{(student?.name || session?.user?.name || "?").charAt(0).toUpperCase()}</span>
+                }
+              </div>
+              <div className={styles.profileText}>
+                <p className={styles.profileName}>{student?.name || session?.user?.name || "未設定"}</p>
+                <p className={styles.profileEmail}>{session?.user?.email || student?.email || "-"}</p>
+              </div>
+            </section>
+
+            <section className={styles.section}>
+              <h2 className={styles.smallHeading}>学籍情報</h2>
+              <dl className={styles.infoList}>
+                {[
+                  { label: "学籍番号", value: student?.studentId || "未登録" },
+                  { label: "コース", value: courseDisplayName || "未設定" },
+                  { label: "学年", value: student?.gradeJP || studentYearJP || "-" },
+                  { label: "入学年", value: student?.entranceYear ? `${student.entranceYear}年` : "-" },
+                ].map(({ label, value }) => (
+                  <div key={label} className={styles.infoRow}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            <section className={styles.section}>
+              <h2 className={styles.smallHeading}>テーマカラー</h2>
+              <div className="ui-card">
+                <ThemePicker layout="inline" skip="sidebar" title={null} />
+              </div>
+            </section>
+
+            <Logout variant="block" />
+          </>
+        )}
+      </main>
+
+      <nav className={styles.tabBar} role="tablist" aria-label="メインメニュー">
+        {["overview", "history", "upload", "profile"].map((tab) => (
+          <button
+            key={tab}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab}
+            className={`${styles.tab} ${activeTab === tab ? styles.active : ""}`}
+            onClick={() => setActiveTab(tab)}
+          >
+            <Icon name={TAB_META[tab].icon} size={22} />
+            <span>{TAB_META[tab].label}</span>
+          </button>
+        ))}
+      </nav>
+    </div>
   );
 }
